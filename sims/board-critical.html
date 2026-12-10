@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-cnki-tier="T2" data-cnki-stage="senior" data-cnki-route="sim" data-cnki-family="stage">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛顿运动定律 · 板块临界滑动仿真</title>
+<style>
+  :root{
+    --panel:rgba(30,41,59,.72);
+    --line:rgba(148,163,184,.16);
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#60a5fa; --accent2:#a78bfa; --gold:#fbbf24;
+    --good:#34d399; --bad:#f87171;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+    background:radial-gradient(1200px 800px at 18% -10%, #1e2a44 0%, #0f172a 55%, #0b1220 100%);
+    color:var(--text); line-height:1.75; overflow:hidden;
+    display:flex; flex-direction:column; height:100vh;
+  }
+  header{padding:10px 18px; display:flex; align-items:center; gap:14px; border-bottom:1px solid var(--line); backdrop-filter:blur(10px); background:rgba(15,23,42,.5);}
+  header h1{font-size:17px; margin:0; font-weight:700; letter-spacing:.5px; white-space:nowrap;}
+  header h1 .sub{display:block; font-size:12px; color:var(--muted); font-weight:400; margin-top:1px;}
+  .top-right{margin-left:auto; display:flex; gap:8px; align-items:center;}
+  .top-btn{flex:none !important; min-height:42px; padding:9px 18px; font-size:15px;}
+  .fullscreen-btn{background:rgba(30,41,59,.8); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:8px 14px; font-size:13px; cursor:pointer; min-height:40px; transition:.2s;}
+  .fullscreen-btn:hover{background:#2b3a52;}
+
+  main{flex:1; display:grid; grid-template-columns:1fr 320px; min-height:0;}
+  .stage-col{position:relative; min-width:0; display:flex; flex-direction:column;}
+  #stage{flex:1; cursor:pointer; position:relative; min-height:0;}
+  canvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  .hint{position:absolute; left:14px; bottom:12px; font-size:12px; color:var(--muted); background:rgba(15,23,42,.7); padding:5px 12px; border-radius:20px; pointer-events:none; backdrop-filter:blur(6px);}
+  .legend-toggle{position:absolute; top:12px; right:14px; background:rgba(15,23,42,.7); border:1px solid var(--line); color:var(--text); border-radius:10px; padding:6px 12px; font-size:12px; cursor:pointer; min-height:32px;}
+
+  .panel-col{background:rgba(15,23,42,.72); border-left:1px solid var(--line); overflow-y:auto; padding:10px 12px; backdrop-filter:blur(12px); display:flex; flex-direction:column; gap:9px;}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px; backdrop-filter:blur(8px);}
+  .card h2{font-size:12px; margin:0 0 8px; color:var(--muted); font-weight:600; letter-spacing:1px; display:flex; align-items:center; gap:6px;}
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;}
+
+  .param-row{margin-bottom:9px;}
+  .param-row:last-child{margin-bottom:0;}
+  .param-label{display:flex; justify-content:space-between; align-items:baseline; font-size:12px; margin-bottom:4px; line-height:1.3;}
+  .param-label .name{color:var(--text);}
+  .param-label .val{font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; letter-spacing:.3px;}
+  input[type=range]{-webkit-appearance:none; width:100%; height:5px; border-radius:3px; background:linear-gradient(90deg, var(--accent) var(--fill,40%), rgba(148,163,184,.25) var(--fill,40%)); outline:none; cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.4); cursor:grab;}
+  input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:grab;}
+
+  .btn-group{display:flex; gap:5px; flex-wrap:wrap;}
+  .opt{flex:1; min-width:36px; height:32px; border-radius:8px; border:1px solid var(--line); background:rgba(30,41,59,.6); color:var(--muted); font-size:13px; cursor:pointer; transition:.15s; padding:0 4px;}
+  .opt:hover{border-color:var(--accent); color:var(--text);}
+  .opt.active{background:linear-gradient(135deg, rgba(96,165,250,.28), rgba(167,139,250,.22)); border-color:var(--accent); color:#fff; font-weight:600; box-shadow:0 0 0 1px var(--accent) inset;}
+
+  .readout-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px;}
+  .readout{background:rgba(15,23,42,.55); border:1px solid var(--line); border-radius:8px; padding:6px 9px;}
+  .readout .k{font-size:10px; color:var(--muted); display:block;}
+  .readout .v{font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:.4px;}
+  .readout .unit{font-size:10px; color:var(--muted); font-weight:400;}
+  .state-badge{display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:700; padding:4px 10px; border-radius:16px; margin-top:3px;}
+  .state-badge.slip{background:rgba(248,113,113,.16); color:var(--bad); border:1px solid rgba(248,113,113,.4);}
+  .state-badge.stick{background:rgba(52,211,153,.14); color:var(--good); border:1px solid rgba(52,211,153,.4);}
+
+  .btn-row{display:flex; gap:8px; margin-top:0;}
+  .btn{flex:1; border:none; border-radius:10px; padding:9px 12px; font-size:14px; font-weight:600; cursor:pointer; min-height:40px; transition:.2s; letter-spacing:.5px;}
+  .btn-play{background:linear-gradient(135deg,#2563eb,#4f46e5); color:#fff;}
+  .btn-play:hover{filter:brightness(1.1);}
+  .btn-play.playing{background:linear-gradient(135deg,#b45309,#d97706);}
+  .btn-reset{background:rgba(30,41,59,.8); color:var(--text); border:1px solid var(--line);}
+  .btn-reset:hover{background:#2b3a52;}
+
+  @media (max-width:820px){
+    main{grid-template-columns:1fr; grid-template-rows:minmax(260px,46vh) auto;}
+    .panel-col{border-left:none; border-top:1px solid var(--line);}
+    header h1{font-size:15px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>牛顿运动定律 · 板块临界滑动<span class="sub">叠放体模型的临界分离与相对滑动</span></h1>
+    <div class="top-right">
+      <button class="btn btn-play top-btn" id="btnPlay">▶ 播放</button>
+      <button class="btn btn-reset top-btn" id="btnReset">↺ 重置</button>
+      <button class="fullscreen-btn" id="btnFull">⛶ 全屏</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="stage-col">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div class="hint" id="hint">拖动下方拉力 F 滑块，观察物块与木板的运动变化</div>
+      </div>
+    </div>
+
+    <div class="panel-col">
+      <div class="card">
+        <h2><span class="dot" style="background:var(--accent2)"></span>条件选择</h2>
+        <div class="param-row">
+          <div class="param-label"><span class="name">F 作用对象</span></div>
+          <div class="btn-group" id="grpOnBoard">
+            <button class="opt active" data-v="0">作用物块</button>
+            <button class="opt" data-v="1">作用木板</button>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-label"><span class="name">地面性质</span></div>
+          <div class="btn-group" id="grpRough">
+            <button class="opt active" data-v="0">光滑</button>
+            <button class="opt" data-v="1">粗糙</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot"></span>参数调节</h2>
+        <div class="param-row">
+          <div class="param-label"><span class="name">拉力 F</span><span class="val" id="vF">12 N</span></div>
+          <input type="range" id="slF" min="0" max="40" step="0.5" value="12">
+        </div>
+        <div class="param-row">
+          <div class="param-label"><span class="name">物块·板间摩擦因数 μ</span><span class="val" id="vMu">0.3</span></div>
+          <div class="btn-group" id="grpMu">
+            <button class="opt active" data-v="0.1">0.1</button>
+            <button class="opt" data-v="0.2">0.2</button>
+            <button class="opt" data-v="0.3">0.3</button>
+            <button class="opt" data-v="0.4">0.4</button>
+            <button class="opt" data-v="0.5">0.5</button>
+          </div>
+        </div>
+        <div class="param-row" id="rowMu2" style="display:none;">
+          <div class="param-label"><span class="name">板·地面摩擦因数 μ₂</span><span class="val" id="vMu2">0.15</span></div>
+          <div class="btn-group" id="grpMu2">
+            <button class="opt" data-v="0.05">0.05</button>
+            <button class="opt" data-v="0.1">0.1</button>
+            <button class="opt active" data-v="0.15">0.15</button>
+            <button class="opt" data-v="0.2">0.2</button>
+            <button class="opt" data-v="0.3">0.3</button>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-label"><span class="name">物块质量 m</span><span class="val" id="vM">1 kg</span></div>
+          <div class="btn-group" id="grpM">
+            <button class="opt active" data-v="1">1</button>
+            <button class="opt" data-v="2">2</button>
+            <button class="opt" data-v="3">3</button>
+          </div>
+        </div>
+        <div class="param-row">
+          <div class="param-label"><span class="name">木板质量 M</span><span class="val" id="vBigM">2 kg</span></div>
+          <div class="btn-group" id="grpBigM">
+            <button class="opt" data-v="1">1</button>
+            <button class="opt active" data-v="2">2</button>
+            <button class="opt" data-v="3">3</button>
+            <button class="opt" data-v="4">4</button>
+            <button class="opt" data-v="5">5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="dot" style="background:var(--gold)"></span>运动状态读数</h2>
+        <div class="readout-grid">
+          <div class="readout"><span class="k">系统状态</span><span class="state-badge stick" id="stateBadge">一起运动</span></div>
+          <div class="readout"><span class="k">物块加速度 a₁</span><span class="v" id="vA1">— <span class="unit">m/s²</span></span></div>
+          <div class="readout"><span class="k">木板加速度 a₂</span><span class="v" id="vA2">— <span class="unit">m/s²</span></span></div>
+          <div class="readout"><span class="k">物块速度 v₁</span><span class="v" id="vV">0 <span class="unit">m/s</span></span></div>
+          <div class="readout"><span class="k">木板速度 v₂</span><span class="v" id="vV2">0 <span class="unit">m/s</span></span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<script>
+(function(){
+  "use strict";
+  var g=9.8;
+
+  var S = {
+    forceOnBoard:false, rough:false, F:12, mu:0.30, mu2:0.15, m:1.0, M:2.0,
+    playing:false,
+    xB:0, vB:0, xA:0, vA:0, d:0, d0:0, camX:0, t:0,
+    L:8.0,
+    aA:0, aB:0, fFriction:0, criticalF:0, slide:false, note:"", finished:false
+  };
+
+  var stage=document.getElementById('stage'), cv=document.getElementById('cv');
+  var ctx=cv.getContext('2d');
+  var W=0,H=0,pxPerM=64,lastT=0,rafId=null;
+
+  // ---------- 动力学核心 ----------
+  function computeDynamics(){
+    var m=S.m, M=S.M, mu=S.mu, mu2=S.mu2, F=S.F;
+    var onBoard=S.forceOnBoard, rough=S.rough;
+    var aA,aB,f,crit,slide=false;
+    var note="";
+    var fg = rough ? mu2*(m+M)*g : 0;   // 地面摩擦（仅粗糙地面）
+
+    // ---- 先判断是否能克服地面摩擦启动 ----
+    // 一起运动需 F > fg（粗糙时），否则整体静止
+    if(F <= fg && rough){
+      aA=0; aB=0; f=0; crit=fg; slide=false;
+      note="拉力未克服整体地面摩擦 μ₂(m+M)g="+fg.toFixed(2)+" N，系统静止不动";
+      S.criticalF=crit; S.aA=aA; S.aB=aB; S.fFriction=f; S.slide=slide; S.note=note;
+      return;
+    }
+
+    if(!onBoard){
+      // F 作用在物块上
+      // 临界：物块-板间静摩擦达 μmg，此时整体加速度 a_临界 = μmg/M（板仅靠摩擦加速，地面光滑）
+      // 光滑地面：crit = μmg(1+m/M)；粗糙地面：crit = μmg + μ₂(m+M)g
+      if(!rough){
+        crit = mu*m*g*(1 + m/M);
+      } else {
+        crit = mu*m*g + mu2*(m+M)*g;
+      }
+      if(F <= crit){
+        var a = (F - fg)/(m+M); if(a<0)a=0;
+        aA=a; aB=a; slide=false;
+        f = rough ? (M*a + fg) : (M*a);
+        note="整体一起加速：a₁=a₂=(F"+(rough?"-μ₂(m+M)g":"")+")/(m+M)="+a.toFixed(2)+" m/s²";
+      } else {
+        slide=true;
+        aA=(F-mu*m*g)/m;
+        // 板受力：物块给板向右 f=μmg，地面摩擦向左 fg
+        aB=(mu*m*g - fg)/M; if(aB<0)aB=0;
+        f=mu*m*g;
+        note="相对滑动：a₁=(F-μmg)/m="+aA.toFixed(2)+"，a₂=(μmg"+(rough?"-μ₂(m+M)g":"")+")/M="+aB.toFixed(2)+" m/s²";
+      }
+    } else {
+      // F 作用在木板上
+      // 临界：物块-板间静摩擦达 μmg，此时物块加速度 a_临界 = μg
+      // 光滑地面：crit = μmg(1+M/m)；粗糙地面：crit = μmg + μ₂(m+M)g 中板还需克服地面摩擦
+      if(!rough){
+        crit = mu*m*g*(1 + M/m);
+      } else {
+        // 粗糙地面拉板：一起运动需 F 克服地面摩擦 + 提供整体加速度，临界静摩擦达 μmg
+        crit = mu*m*g*(1 + M/m) + mu2*(m+M)*g;
+      }
+      if(F <= crit){
+        var a2 = (F - fg)/(m+M); if(a2<0)a2=0;
+        aA=a2; aB=a2; slide=false;
+        f = m*a2;
+        note="整体一起加速：a₁=a₂=(F"+(rough?"-μ₂(m+M)g":"")+")/(m+M)="+a2.toFixed(2)+" m/s²";
+      } else {
+        slide=true;
+        aA=mu*g;   // 物块靠摩擦带动
+        aB=(F - mu*m*g - fg)/M; if(aB<0)aB=0;
+        f=mu*m*g;
+        note="相对滑动：物块 a₁=μg="+aA.toFixed(2)+" m/s²，木板 a₂=(F-μmg"+(rough?"-μ₂(m+M)g":"")+")/M="+aB.toFixed(2)+" m/s²";
+      }
+    }
+    S.criticalF=crit; S.aA=aA; S.aB=aB; S.fFriction=f; S.slide=slide; S.note=note;
+  }
+
+  function step(dt){
+    if(S.finished) return;
+    computeDynamics();
+    // 绝对位移积分（地面参照系，相机固定 → 板与物块真实可见移动）
+    S.vA += S.aA*dt; S.vB += S.aB*dt;
+    S.xA += S.vA*dt; S.xB += S.vB*dt;
+    S.t += dt;
+    var blockWm = 66/pxPerM;
+    var dMax = S.L - blockWm;
+    // 物块相对板的位置（米）
+    S.d = S.xA - S.xB;
+    // 一起运动：整体移动一小段后自动停止（展示"一起运动"现象即可，且不跑出屏幕）
+    if(!S.slide && S.xB >= S.L*0.35){
+      S.finished = true;
+      return;
+    }
+    // 相对滑动：物块到达板端 → 停止
+    if(S.d >= dMax || S.d <= 0){
+      S.d = Math.max(0, Math.min(dMax, S.d));
+      S.finished = true;
+    }
+  }
+
+  function resetKinematics(){
+    S.xB=0; S.vB=0; S.xA=0; S.vA=0; S.t=0; S.finished=false;
+    var blockWm = 66/pxPerM;
+    S.d0 = (S.L - blockWm)/2;   // 物块初始在木板正中间（兼顾模型②向左滑动）
+    S.xA = S.d0;                // 物块在板中央
+    S.xB = 0;                   // 板左端在原点
+    S.d = S.d0;
+    S.camX = (S.L)/2;           // 相机固定在板中点（地面参照系，不跟随）
+  }
+
+  function resize(){
+    var r = stage.getBoundingClientRect();
+    if(r.width < 40 || r.height < 40) return;   // 容器不可见（平台切走）时不按收缩尺寸重建
+    W = Math.max(200, r.width); H = Math.max(200, r.height);
+    var dpr = window.devicePixelRatio||1;
+    cv.width=W*dpr; cv.height=H*dpr;
+    cv.style.width=W+'px'; cv.style.height=H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // 自适应缩放：板占屏幕约 48% 宽，兼顾"够长"与"运动时不溢出"
+    pxPerM = Math.max(20, (W*0.48) / S.L);
+  }
+
+  function arrow(x0,y0,x1,y1,color,lw){
+    ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw||2.4;
+    ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    var ang=Math.atan2(y1-y0,x1-x0), hs=9;
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x1-hs*Math.cos(ang-0.42), y1-hs*Math.sin(ang-0.42));
+    ctx.lineTo(x1-hs*Math.cos(ang+0.42), y1-hs*Math.sin(ang+0.42));
+    ctx.closePath(); ctx.fill();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    var bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#16233b'); bg.addColorStop(0.6,'#0f172a'); bg.addColorStop(1,'#0a1120');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.5)';
+    for(var i=0;i<60;i++){ ctx.globalAlpha=0.10+((i*13)%20)/100; ctx.fillRect((i*173.7)%W,(i*97.3)%(H*0.6),1.6,1.6); }
+    ctx.globalAlpha=1;
+
+    var groundY=H*0.74;
+    var boardLen=S.L*pxPerM, boardH=22, blockW=66, blockH=40;
+    var blockWm = blockW/pxPerM;
+    // 世界坐标 → 屏幕坐标：整体左移，右侧预留更大显示区（拉力箭头与运动方向）
+    var centerX = W*0.32;
+    function toSX(worldX){ return centerX + (worldX - S.camX)*pxPerM; }
+    var bx=toSX(S.xB), bxr=bx+boardLen, by=groundY-boardH;
+    var ax=toSX(S.xA), axr=ax+blockW, ay=by-blockH;
+
+    drawGround(groundY);
+
+    // 木板（简洁示意图）
+    ctx.fillStyle='#e8b477';
+    ctx.fillRect(bx,by,boardLen,boardH);
+    ctx.strokeStyle='#b8793a'; ctx.lineWidth=1.5;
+    ctx.strokeRect(bx,by,boardLen,boardH);
+    // 板顶面粗糙纹理（物块·板接触面粗糙）
+    drawRoughSurface(bx, by, boardLen, '#a05a20');
+
+    // 物块（简洁示意图）
+    ctx.fillStyle='#5fb4e8';
+    ctx.fillRect(ax,ay,blockW,blockH);
+    ctx.strokeStyle='#2d6fa8'; ctx.lineWidth=1.5;
+    ctx.strokeRect(ax,ay,blockW,blockH);
+
+    drawForces(bx,by,boardLen,boardH,ax,ay,blockW,blockH);
+
+    drawLabels(ax,ay,blockW,bx,by,boardLen,boardH);
+
+    updateHUD();
+  }
+
+  function drawGround(groundY){
+    var g=ctx.createLinearGradient(0,groundY-4,0,groundY+70);
+    g.addColorStop(0,'#1c2a45'); g.addColorStop(0.35,'#22304f'); g.addColorStop(1,'#0e1626');
+    ctx.fillStyle=g; ctx.fillRect(0,groundY,W,H-groundY);
+    ctx.fillStyle='rgba(148,184,255,.18)'; ctx.fillRect(0,groundY-2,W,2);
+
+    if(S.rough){
+      // 粗糙地面：顶部一条明显锯齿带 + 砂粒
+      ctx.fillStyle='rgba(180,160,130,.35)';
+      ctx.fillRect(0, groundY-3, W, 4);
+      ctx.strokeStyle='rgba(200,170,130,.55)'; ctx.lineWidth=1.2;
+      for(var px=4; px<W; px+=10){
+        ctx.beginPath(); ctx.moveTo(px, groundY-3); ctx.lineTo(px+5, groundY+2); ctx.lineTo(px+10, groundY-3); ctx.stroke();
+      }
+      ctx.fillStyle='rgba(255,255,255,.14)';
+      for(var x=8;x<W;x+=16){ ctx.beginPath(); ctx.arc(x, groundY+18+Math.sin(x*0.55)*3, 1.4,0,7); ctx.fill(); }
+    } else {
+      // 光滑地面：镜面高光条（暗示光滑）
+      var shine=ctx.createLinearGradient(0,groundY-2,0,groundY+16);
+      shine.addColorStop(0,'rgba(190,220,255,.55)'); shine.addColorStop(0.5,'rgba(190,220,255,.10)'); shine.addColorStop(1,'rgba(190,220,255,0)');
+      ctx.fillStyle=shine; ctx.fillRect(0,groundY-2,W,16);
+      ctx.fillStyle='rgba(220,240,255,.35)';
+      for(var x2=10;x2<W;x2+=26){ ctx.fillRect(x2, groundY, 10, 1.5); }
+    }
+
+    // 地面刻度参照线（固定在世界坐标，随相机移动 → 体现整体位移）
+    ctx.strokeStyle='rgba(148,184,255,.22)'; ctx.lineWidth=1;
+    var stepWorld = 0.5;   // 每 0.5m 一刻度
+    var centerX = W*0.32;
+    var firstIdx = Math.floor(S.camX/stepWorld) - Math.ceil((W-centerX)/pxPerM/stepWorld) - 2;
+    var lastIdx = Math.ceil(S.camX/stepWorld) + Math.ceil(centerX/pxPerM/stepWorld) + 2;
+    for(var k=firstIdx; k<=lastIdx; k++){
+      var wx = k*stepWorld;
+      var sx = centerX + (wx - S.camX)*pxPerM;
+      if(sx<0 || sx>W) continue;
+      ctx.beginPath(); ctx.moveTo(sx, groundY); ctx.lineTo(sx, groundY+ (k%2===0? 16:9)); ctx.stroke();
+    }
+    ctx.fillStyle='rgba(148,163,184,.75)'; ctx.font='12px "PingFang SC"'; ctx.textAlign='right';
+    ctx.fillText(S.rough ? ("粗糙地面  μ₂="+fmt(S.mu2,2)) : "光滑地面  μ₂=0", W-14, groundY+34);
+    ctx.textAlign='left';
+  }
+
+  // 画粗糙接触面纹理（用于板顶面 = 物块与板之间的粗糙接触）
+  function drawRoughSurface(x, y, len, color){
+    ctx.strokeStyle=color; ctx.lineWidth=1.3;
+    ctx.beginPath();
+    var step=7, amp=2.2;
+    for(var px=0; px<=len; px+=step){
+      var idx=Math.round(px/step);
+      var yy=y + (idx%2===0? -amp : amp);
+      if(px===0){ ctx.moveTo(x, yy); } else { ctx.lineTo(x+px, yy); }
+    }
+    ctx.stroke();
+  }
+
+  function drawForces(bx,by,boardLen,boardH,ax,ay,bw,bh){
+    var F=S.F;
+    ctx.textAlign='left';
+    // 拉力 F 箭头（红色），箭头长度与 F 成正比（F 越大越长）
+    var len = 40 + Math.abs(F)*4;
+    if(!S.forceOnBoard){
+      // 拉力作用在物块最右边（物块右边缘向右拉）
+      var cx=ax+bw, cy=ay+bh/2;
+      arrow(cx,cy,cx+len,cy,'#f87171',3);
+      ctx.fillStyle='#fbbf24'; ctx.font='bold 14px "PingFang SC"';
+      ctx.fillText('F='+fmt(F,1)+'N', cx+len+8, cy+5);
+    } else {
+      // 拉力作用在木板最右端
+      var bxc=bx+boardLen, byc=by+boardH/2;
+      arrow(bxc,byc,bxc+len,byc,'#f87171',3);
+      ctx.fillStyle='#fbbf24'; ctx.font='bold 14px "PingFang SC"';
+      ctx.fillText('F='+fmt(F,1)+'N', bxc+len+8, byc+5);
+    }
+  }
+
+  function drawLabels(ax,ay,bw,bx,by,bl,bh){
+    ctx.textAlign='center';
+    ctx.fillStyle='#cde3f6'; ctx.font='bold 15px "PingFang SC"';
+    ctx.fillText('A', ax+bw/2, ay-8);
+    ctx.fillStyle='#f3d9b0'; ctx.font='bold 14px "PingFang SC"';
+    ctx.fillText('B', bx+bl/2, by+bh+18);
+    // 左上角参数标注
+    ctx.textAlign='left'; ctx.font='14px "PingFang SC"';
+    var ly=26, lh=24;
+    ctx.fillStyle='#5fb4e8';
+    ctx.fillText('物块 A：m = '+fmt(S.m,1)+' kg', 14, ly); ly+=lh;
+    ctx.fillStyle='#e8b477';
+    ctx.fillText('木板 B：M = '+fmt(S.M,1)+' kg', 14, ly); ly+=lh;
+    ctx.fillStyle='#a78bfa';
+    ctx.fillText('板间动摩擦因数 μ = '+fmt(S.mu,2), 14, ly); ly+=lh;
+    if(S.rough){
+      ctx.fillText('地面动摩擦因数 μ₂ = '+fmt(S.mu2,2), 14, ly); ly+=lh;
+    }
+    ctx.fillStyle='#fbbf24';
+    ctx.fillText('拉力 F = '+fmt(S.F,1)+' N', 14, ly);
+  }
+
+  function updateHUD(){
+    computeDynamics();
+    var badge=document.getElementById('stateBadge');
+    var slide=S.slide;
+    if(S.finished){ badge.textContent='演示结束'; badge.className='state-badge slip'; }
+    else if(S.aA===0 && S.aB===0 && !S.slide){ badge.textContent='静止'; badge.className='state-badge slip'; }
+    else if(slide){ badge.textContent='相对滑动'; badge.className='state-badge slip'; }
+    else { badge.textContent='一起运动'; badge.className='state-badge stick'; }
+
+    document.getElementById('vA1').textContent = fmt(S.aA, 2)+' m/s²';
+    document.getElementById('vA2').textContent = fmt(S.aB, 2)+' m/s²';
+    document.getElementById('vV').textContent = fmt(S.vA, 2)+' m/s';
+    document.getElementById('vV2').textContent = fmt(S.vB, 2)+' m/s';
+  }
+
+  function fmt(v, dec){
+    return parseFloat((+v).toFixed(dec===undefined?2:dec));
+  }
+
+  function bindSlider(id,valId,key,dec){
+    var sl=document.getElementById(id), vl=document.getElementById(valId);
+    if(!sl) return;
+    function upd(){
+      S[key]=parseFloat(sl.value);
+      var fill=(sl.value-sl.min)/(sl.max-sl.min)*100;
+      sl.style.setProperty('--fill',fill+'%');
+      if(vl) vl.textContent = fmt(sl.value, dec) + (key==='F'?' N':'');
+      resetKinematics();
+      updateHUD();
+      if(!S.playing) draw();
+    }
+    sl.addEventListener('input', upd);
+    upd();
+  }
+
+  function bindBtnGroup(grpId, valId, key){
+    var grp=document.getElementById(grpId), vl=document.getElementById(valId);
+    if(!grp) return;
+    var btns=grp.querySelectorAll('.opt');
+    function setActive(val){
+      btns.forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-v')===val); });
+    }
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        S[key]=parseFloat(b.getAttribute('data-v'));
+        setActive(b.getAttribute('data-v'));
+        if(vl) vl.textContent = fmt(+b.getAttribute('data-v'), 2) + (key==='m'||key==='M'?' kg':'');
+        resetKinematics();
+        updateHUD();
+        if(!S.playing) draw();
+      });
+    });
+  }
+
+  function loop(t){
+    if(!S.playing) return;
+    if(S.finished){
+      // 物块已到板端，停止演示
+      S.playing=false;
+      var b=document.getElementById('btnPlay'); b.textContent='▶ 播放'; b.classList.remove('playing');
+      updateHUD(); draw();
+      return;
+    }
+    var dt=Math.min(0.04,(t-lastT)/1000||0.016); lastT=t;
+    step(dt);
+    draw();
+    rafId=requestAnimationFrame(loop);
+  }
+
+  function play(){
+    if(window.__pausedByHost){
+      S.playing = false;
+      var bb=document.getElementById('btnPlay');
+      if(bb){ bb.textContent='▶ 播放'; bb.classList.remove('playing'); }
+      return;
+    }
+    S.playing=!S.playing;
+    var b=document.getElementById('btnPlay');
+    if(S.playing){ b.textContent='⏸ 暂停'; b.classList.add('playing'); lastT=performance.now(); rafId=requestAnimationFrame(loop); }
+    else { b.textContent='▶ 播放'; b.classList.remove('playing'); if(rafId) cancelAnimationFrame(rafId); }
+  }
+
+  function reset(){
+    resetKinematics();
+    S.playing=false;
+    var b=document.getElementById('btnPlay'); b.textContent='▶ 播放'; b.classList.remove('playing');
+    if(rafId) cancelAnimationFrame(rafId);
+    updateHUD(); draw();
+  }
+
+  // 事件绑定
+  window.addEventListener('resize',function(){ resize(); if(!S.playing) draw(); });
+
+  document.getElementById('btnPlay').addEventListener('click', play);
+
+  document.getElementById('btnReset').addEventListener('click', reset);
+
+  document.getElementById('btnFull').addEventListener('click', function(){
+    if(document.fullscreenElement){ document.exitFullscreen(); }
+    else { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+  });
+
+  // 条件选择：F 作用对象 / 地面性质
+  function bindToggle(grpId, key, onChange){
+    var grp=document.getElementById(grpId);
+    if(!grp) return;
+    var btns=grp.querySelectorAll('.opt');
+    btns.forEach(function(b){
+      b.addEventListener('click', function(){
+        btns.forEach(function(t){t.classList.remove('active');});
+        b.classList.add('active');
+        S[key] = b.getAttribute('data-v')==='1';
+        if(onChange) onChange();
+        resetKinematics();
+        updateHUD();
+        if(!S.playing) draw();
+      });
+    });
+  }
+  bindToggle('grpOnBoard','forceOnBoard', function(){
+    // 无需额外处理
+  });
+  bindToggle('grpRough','rough', function(){
+    document.getElementById('rowMu2').style.display = S.rough?'block':'none';
+  });
+
+  // 参数控件
+  bindSlider('slF','vF','F',0);
+  bindBtnGroup('grpMu','vMu','mu');
+  bindBtnGroup('grpMu2','vMu2','mu2');
+  bindBtnGroup('grpM','vM','m');
+  bindBtnGroup('grpBigM','vBigM','M');
+
+  // 初始化
+  resize();
+  resetKinematics();
+  updateHUD();
+  draw();
+
+  // 自检
+  window.__selfTest = function(){
+    var cases=[];
+    function eq(n,a,b,tol){ var ok=Math.abs(a-b)<=(tol||0.05); cases.push({name:n,ok:ok,expect:b,actual:a}); return ok; }
+    var save={F:S.F,mu:S.mu,m:S.m,M:S.M,forceOnBoard:S.forceOnBoard,rough:S.rough};
+    // 光滑 + 拉物块（原模型①）
+    S.forceOnBoard=false; S.rough=false; S.mu=0.3; S.m=1; S.M=2; S.F=12; computeDynamics();
+    eq('光滑拉物块临界F0', S.criticalF, 0.3*1*9.8*(1+0.5), 0.06);
+    S.F=2; computeDynamics(); eq('光滑拉物块一起运动a', S.aA, 2/3, 0.05);
+    // 光滑 + 拉木板（原模型②）
+    S.forceOnBoard=true; S.rough=false; S.F=12; computeDynamics();
+    eq('光滑拉木板临界F0', S.criticalF, 0.3*1*9.8*(1+2), 0.06);
+    // 粗糙 + 拉物块（原模型③）
+    S.forceOnBoard=false; S.rough=true; S.mu2=0.15; S.F=1; computeDynamics();
+    eq('粗糙拉物块静止', S.aA, 0, 0.001);
+    S.forceOnBoard=save.forceOnBoard; S.rough=save.rough; S.mu=save.mu; S.m=save.m; S.M=save.M; S.F=save.F; computeDynamics();
+    return {pass: cases.every(function(c){return c.ok;}), cases:cases};
+  };
+})();
+</script>
+</body>
+<!-- 平台嵌入适配：单独打开时无副作用，被平台 iframe 嵌入时统一全屏与暂停行为 -->
+<script src="embed-adapter.js"></script>
+</body>
+</html>

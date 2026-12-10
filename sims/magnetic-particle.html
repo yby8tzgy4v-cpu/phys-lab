@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-cnki-tier="T2" data-cnki-stage="senior">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>带电粒子在匀强磁场中的运动 · 多形状磁场边界</title>
+<style>
+  :root{
+    --bg:#0f172a; --bg2:#080e1b;
+    --primary:#60a5fa; --secondary:#a78bfa; --accent:#fbbf24; --ok:#34d399; --danger:#f87171;
+    --card:rgba(23,33,54,.82); --line:rgba(148,163,184,.18);
+    --text:#e6edf7; --muted:#93a3b8; --radius:12px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; height:100%; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); overflow:hidden;}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
+
+  /* ---------- 顶栏 ---------- */
+  header{background:linear-gradient(180deg,#131e33,#0d1626); border-bottom:1px solid var(--line); z-index:6;}
+  .hrow{display:flex; align-items:center; gap:12px; padding:9px 16px 6px;}
+  .hrow h1{font-size:15px; margin:0; font-weight:700; letter-spacing:.4px; flex:1; min-width:0;}
+  .hrow h1 em{font-style:normal; font-weight:400; font-size:12px; color:var(--muted); margin-left:8px;}
+  .hbtns{display:flex; gap:7px; flex:0 0 auto;}
+  .btn{font-size:13px; min-height:42px; padding:0 14px; border:1px solid var(--line); border-radius:9px;
+    background:rgba(255,255,255,.04); color:var(--text); cursor:pointer; touch-action:manipulation;
+    transition:background .15s,border-color .15s;}
+  .btn:hover{background:rgba(255,255,255,.09);}
+  .btn:active{border-color:var(--primary);}
+  .btn:disabled{opacity:.42; cursor:not-allowed;}
+  .btn:disabled:hover{background:rgba(255,255,255,.04);}
+  .btn.primary{background:var(--primary); color:#06172b; border-color:var(--primary); font-weight:700;}
+  .btn.on{background:rgba(96,165,250,.22); border-color:var(--primary); color:#dbeafe;}
+
+  /* ---------- 类型选择 ---------- */
+  .chips{display:flex; gap:6px; padding:0 16px 9px; overflow-x:auto; scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto; font-size:13px; min-height:42px; padding:0 14px; border:1.5px solid var(--line);
+    border-radius:9px; background:rgba(255,255,255,.03); color:var(--muted); cursor:pointer;
+    touch-action:manipulation; display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
+    transition:background .15s, color .15s;}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:#475569;}
+  .chip.sel{border-color:var(--primary); color:#fff; background:rgba(96,165,250,.17);
+    box-shadow:0 0 0 1px rgba(96,165,250,.55), 0 4px 14px rgba(96,165,250,.18);}
+  .chip.sel .dot{background:var(--accent); box-shadow:0 0 8px var(--accent);}
+
+  /* ---------- 舞台 ---------- */
+  #stage{flex:1; position:relative; overflow:hidden; background:var(--bg2);}
+  #cv{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab;}
+  #cv.dragging{cursor:grabbing;}
+
+  /* ---------- 控制面板 ---------- */
+  #panel{position:absolute; left:14px; bottom:14px; width:286px; padding:12px 14px 11px;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    backdrop-filter:blur(12px); box-shadow:0 12px 34px rgba(0,0,0,.45); z-index:4;}
+  #panel .ttl{font-size:12px; color:var(--muted); letter-spacing:.6px; margin-bottom:9px;
+    display:flex; justify-content:space-between; align-items:center;}
+  #panel .ttl b{color:var(--accent); font-weight:600;}
+  .sl{margin-bottom:9px;}
+  .sl .lab{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px; color:#c8d4e4;}
+  .sl .lab span{font-family:ui-monospace,Menlo,monospace; color:var(--accent); font-weight:600;}
+  input[type=range]{width:100%; height:22px; accent-color:var(--primary); cursor:pointer; margin:0;
+    background:transparent;}
+  #angleSv{accent-color:var(--ok);}
+  .readout{display:flex; gap:8px; margin-top:8px; padding-top:9px; border-top:1px solid var(--line);}
+  .ro{flex:1; text-align:center;}
+  .ro i{display:block; font-style:normal; font-size:12px; color:var(--muted); margin-bottom:2px;}
+  .ro b{font-size:13px; font-family:ui-monospace,Menlo,monospace; color:#dbeafe; font-weight:600;}
+  .footrow{display:flex; gap:7px; margin-top:9px;}
+  .footrow .btn{flex:1; font-size:12.5px; min-height:40px;}
+  /* ---------- 物理条件 / 显示模式控件 ---------- */
+  .opts{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;
+    margin-top:9px; padding-top:9px; border-top:1px solid var(--line);}
+  .opt{display:flex; flex-direction:column; gap:4px; min-width:0;}
+  .opt>b{font-size:12px; color:var(--muted); font-weight:500; text-align:center; letter-spacing:.3px;}
+  .opt .btn{width:100%; min-height:42px; padding:0 3px; font-size:12px; font-weight:600;}
+  .opt .btn.neg{color:#fca5a5; border-color:rgba(248,113,113,.5); background:rgba(248,113,113,.10);}
+  .opt .btn.on{background:rgba(52,211,153,.18); border-color:var(--ok); color:#a7f3d0;}
+
+  /* ---------- 开关式按钮（残影显示 / 动画显示） ---------- */
+  .btn.sw{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 8px;}
+  .sw-track{position:relative; flex:0 0 auto; width:24px; height:14px; border-radius:8px;
+    background:rgba(148,163,184,.30); border:1px solid rgba(148,163,184,.42);
+    transition:background .18s,border-color .18s;}
+  .sw-knob{position:absolute; top:1px; left:1px; width:10px; height:10px; border-radius:50%;
+    background:#cbd5e1; transition:transform .18s,background .18s;}
+  .btn.sw .sw-txt{white-space:nowrap; line-height:1;}
+  .btn.sw.on .sw-track{background:rgba(96,165,250,.55); border-color:var(--primary);}
+  .btn.sw.on .sw-knob{transform:translateX(10px); background:#fff;}
+  .opt .btn.sw{padding:0 2px; gap:4px; font-size:12px;}
+  .opt .btn.sw.on{background:rgba(96,165,250,.20); border-color:var(--primary); color:#dbeafe;}
+
+  /* ---------- 徽标 / 提示 ---------- */
+  #badge{position:absolute; right:14px; top:12px; padding:7px 13px; border-radius:9px; font-size:12px;
+    background:rgba(23,33,54,.85); border:1px solid var(--line); color:#cbd5e1; z-index:4;
+    backdrop-filter:blur(8px); max-width:44%;}
+  #badge b{color:var(--accent);}
+  #hint{position:absolute; left:50%; transform:translateX(-50%); bottom:13px; font-size:12.5px;
+    color:var(--muted); z-index:3; pointer-events:none; text-align:center;
+    white-space:normal; max-width:min(94%, 920px); line-height:1.5;}
+  @media (max-width:860px){
+    .hrow h1 em{display:none;}
+    #panel{left:8px; right:8px; width:auto; bottom:8px; padding:10px 12px;}
+    #hint{display:none;}
+    #badge{display:none;}
+  }
+
+  /* ---------- 自定义边界绘制提示 ---------- */
+  #editTip{position:absolute; left:50%; transform:translateX(-50%); top:44px; z-index:7; display:none;
+    max-width:min(90%,720px); padding:9px 16px; border-radius:10px; text-align:center; line-height:1.6;
+    font-size:12.5px; color:#d1fae5; background:rgba(6,44,38,.93); border:1px solid rgba(52,211,153,.6);
+    pointer-events:none;}
+  #editTip.show{display:block;}
+  .btn.warn{border-color:rgba(248,113,113,.45); color:#fca5a5;}
+  @media (max-width:860px){ #editTip{top:auto; bottom:150px;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hrow">
+      <h1>带电粒子在匀强磁场中的运动<em id="h1sub">洛伦兹力提供向心力 · r = mv/(qB) · 正电荷 · B 垂直纸面向里 ⊗</em></h1>
+      <div class="hbtns">
+        <button class="btn" id="pauseBtn">启动</button>
+        <button class="btn" id="replayBtn">重播</button>
+        <button class="btn" id="resetBtn">重置</button>
+        <button class="btn primary" id="fsBtn">全屏</button>
+      </div>
+    </div>
+    <div class="chips" id="chips"></div>
+  </header>
+  <div id="stage">
+    <canvas id="cv" data-cnki-visual></canvas>
+    <div id="badge"></div>
+    <div id="editTip"></div>
+    <div id="panel">
+      <div class="ttl"><span>入射条件</span><b id="typeName">单直线边界</b></div>
+      <div class="sl">
+        <div class="lab"><label for="vSv">初速度 v（半径 0.4–3 r₀）</label><span id="vTxt">1.00 r₀</span></div>
+        <input type="range" id="vSv" min="20" max="150" value="50" step="1">
+      </div>
+      <div class="sl">
+        <div class="lab"><label for="angleSv" id="angLab">速度方向 θ（0–360°）</label><span id="angTxt">90°</span></div>
+        <input type="range" id="angleSv" min="0" max="360" value="90" step="1">
+      </div>
+      <div class="sl">
+        <div class="lab"><label for="trailSv">残影浓淡</label><span id="trailTxt">清晰</span></div>
+        <input type="range" id="trailSv" min="0" max="100" value="72" step="1">
+      </div>
+      <div class="sl" style="margin-bottom:2px;">
+        <div class="lab"><i id="ghostRangeLab" style="font-style:normal">残影范围</i><span id="ghostRangeTxt">未调节</span></div>
+      </div>
+      <div class="readout">
+        <div class="ro"><i>半径 r</i><b id="roR">87</b></div>
+        <div class="ro"><i>已转过</i><b id="roTurn">0°</b></div>
+        <div class="ro"><i id="roPhiLab">入射角 α</i><b id="roPhi">—</b></div>
+      </div>
+      <div class="opts">
+        <div class="opt"><b>电荷 q</b><button class="btn" id="chargeBtn" title="切换正 / 负电荷（改变偏转方向）">+ 正</button></div>
+        <div class="opt"><b>磁场 B</b><button class="btn" id="bfieldBtn" title="切换磁场方向：垂直纸面向里 ⊗ / 向外 ⊙">⊗ 向里</button></div>
+        <div class="opt"><b>显示</b><button class="btn sw" id="modeBtn" role="switch" aria-checked="true" title="动画显示开关：开=播放动画，关=直接显示完整轨迹"><span class="sw-track"><i class="sw-knob"></i></span><span class="sw-txt">▶ 动画</span></button></div>
+      </div>
+      <div class="footrow">
+        <button class="btn sw" id="ghostBtn" role="switch" aria-checked="false" title="残影显示开关：点开后只显示此后调节出的轨迹，开启前调过的不显示；再点隐藏"><span class="sw-track"><i class="sw-knob"></i></span><span class="sw-txt">显示残影</span></button>
+        <button class="btn" id="clearBtn" title="清除全部轨迹：主轨迹 + 所有残影（含已记录范围）；不改变残影显示开关状态">清全部轨迹</button>
+      </div>
+      <div id="editBar" style="display:none; margin-top:8px; padding-top:8px; border-top:1px solid var(--line);">
+        <div class="footrow"><button class="btn" id="editBtn">进入绘制</button><button class="btn" id="editDone">完成绘制</button></div>
+        <div class="footrow"><button class="btn" id="vertUndo">撤销顶点</button><button class="btn warn" id="vertClear">清空顶点</button></div>
+      </div>
+    </div>
+    <div id="hint">顶部点选磁场形状 · 残影默认不显示：点开「残影显示」开关后才开始记录并显示此后调节出的轨迹，开启前调过的轨迹一律不显示（角度残影固定 10° 间隔、放缩圆残影为不同半径的完整轨迹，两种自动互斥）·「清全部轨迹」清空主轨迹与全部残影，但不关闭残影显示开关 ·「残影显示 / 动画显示」均为开关式按钮，动画显示关闭即直接看完整轨迹 · 粒子转满完整一周（360°）或射出磁场即停止，终点 / 出射点旁显示运动时间 t（示意模型时间，T = 2π/ω 与速度无关）· 拖图上方向柄调角度带阻尼，不会一下扫过一大片 ·「自定义边界」可自己画磁场区 · q 或 B 反向会翻转偏转方向 · 直线边界入射角按锐角标注（≤90°）</div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ======================= 基础工具 ======================= */
+var cv = document.getElementById('cv');
+var ctx = cv.getContext('2d');
+var W = 0, H = 0, S = 0;
+var D2R = Math.PI/180;
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function len(x,y){ return Math.sqrt(x*x+y*y)||1e-9; }
+/* 屏幕坐标系（y 向下）中的逆时针旋转：正角度 = 视觉逆时针 */
+function rot(u, deg){
+  var a = deg*D2R, c = Math.cos(a), s = Math.sin(a);
+  return { x: u.x*c + u.y*s, y: -u.x*s + u.y*c };
+}
+
+/* ======================= 场景构建 ======================= */
+var TYPES = [
+  {id:'none',     name:'无边界',       short:'全空间磁场'},
+  {id:'line',     name:'单直线边界',   short:'一侧有磁场'},
+  {id:'parallel', name:'双直线·平行',  short:'条带磁场'},
+  {id:'rect',     name:'矩形边界',     short:'矩形区域'},
+  {id:'acute',    name:'双直线·锐角',  short:'楔形区域'},
+  {id:'triangle', name:'三角形边界',   short:'三角形区域'},
+  {id:'circle',   name:'圆形边界',     short:'圆内磁场'},
+  {id:'ring',     name:'环形边界',     short:'圆环内磁场'},
+  {id:'custom',   name:'自定义边界',   short:'自己画磁场区'}
+];
+
+/* ---------- 用户自绘磁场边界 ----------
+   顶点用归一化坐标（相对画布 W/H）保存，窗口缩放 / 全屏后形状不变形。 */
+var DEFAULT_CUSTOM = [
+  {x:0.34,y:0.30},{x:0.66,y:0.30},{x:0.66,y:0.70},{x:0.34,y:0.70}
+];
+var customVerts = DEFAULT_CUSTOM.map(function(p){ return {x:p.x, y:p.y}; });
+var editMode = false;          // 是否处于「绘制边界」模式
+var editDrag = -1;             // 正在拖动的顶点序号
+function customVertsPx(){
+  return customVerts.map(function(p){ return {x:p.x*W, y:p.y*H}; });
+}
+
+/* ======================= 预置多边形磁场（通用几何） ======================= */
+/* 电荷与磁场方向共同决定回旋方向：spin = q·B 的符号 */
+function bSym(){ return bSign > 0 ? '⊗' : '⊙'; }
+function spin(){ return chargeSign * bSign; }
+
+var POLY = {
+  triangle:{ name:'三角形', n:3, start:-90, R:0.32 },
+  rect:    { name:'矩形',   n:4, start:-45, R:0.33, rect:true }
+};
+
+/* 生成顶点（屏幕坐标，y 向下） */
+function polyVerts(cfg, cx, cy, s){
+  var vs = [], i, a, R;
+  if(cfg.rect){
+    var hw = s*0.30, hh = s*0.215;
+    vs = [{x:cx-hw,y:cy-hh},{x:cx+hw,y:cy-hh},{x:cx+hw,y:cy+hh},{x:cx-hw,y:cy+hh}];
+  } else {
+    R = s*cfg.R;
+    for(i=0;i<cfg.n;i++){
+      a = (cfg.start + i*360/cfg.n)*D2R;
+      vs.push({ x:cx + R*Math.cos(a), y:cy + R*Math.sin(a) });
+    }
+  }
+  return vs;
+}
+
+/* 把顶点数组接入场景：场内判定 / 边界投影 / 内法线 / 轮廓绘制 */
+function attachPoly(sc, vs, name){
+  if(!vs || vs.length < 3) vs = DEFAULT_CUSTOM.map(function(p){ return {x:p.x*W, y:p.y*H}; });
+  sc.poly = vs;
+  sc.polyName = name;
+  var cen = {x:0, y:0};
+  for(var ci=0;ci<vs.length;ci++){ cen.x+=vs[ci].x; cen.y+=vs[ci].y; }
+  cen.x/=vs.length; cen.y/=vs.length;
+  sc.center = cen;
+
+  /* 射线法判定点是否在多边形内 */
+  function pip(x,y){
+    var inside = false;
+    for(var i=0,j=vs.length-1;i<vs.length;j=i++){
+      var xi=vs[i].x, yi=vs[i].y, xj=vs[j].x, yj=vs[j].y;
+      if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside = !inside;
+    }
+    return inside;
+  }
+  /* 到最近边的信息：距离 / 垂足 / 边序号 */
+  function nearest(x,y){
+    var best = null;
+    for(var i=0;i<vs.length;i++){
+      var a=vs[i], b=vs[(i+1)%vs.length];
+      var ex=b.x-a.x, ey=b.y-a.y, L2=ex*ex+ey*ey||1;
+      var t=clamp(((x-a.x)*ex+(y-a.y)*ey)/L2, 0, 1);
+      var px=a.x+ex*t, py=a.y+ey*t;
+      var d=Math.hypot(x-px,y-py);
+      if(!best || d<best.d) best={ d:d, p:{x:px,y:py}, i:i };
+    }
+    return best;
+  }
+  /* 边界上的点也算在场内（0.6px 容差），满足「边界上默认有磁场」 */
+  sc.inField = function(x,y){ return pip(x,y) || nearest(x,y).d <= 0.6; };
+  sc.project = function(x,y){ return nearest(x,y).p; };
+
+  /* 每条边指向多边形内部的单位法线 */
+  var norms = [];
+  for(var i=0;i<vs.length;i++){
+    var a=vs[i], b=vs[(i+1)%vs.length];
+    var ex=b.x-a.x, ey=b.y-a.y, L=Math.hypot(ex,ey)||1;
+    var e={x:ex/L,y:ey/L};
+    var n1=rot(e,90);
+    var mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
+    norms.push( pip(mx+n1.x*4, my+n1.y*4) ? n1 : {x:-n1.x,y:-n1.y} );
+  }
+  sc.normalAt = function(x,y){ return norms[nearest(x,y).i]; };
+
+  /* 默认入射点落在第一条边上 */
+  sc.entryDefault = { x:vs[0].x+(vs[1].x-vs[0].x)*0.55,
+                      y:vs[0].y+(vs[1].y-vs[0].y)*0.55 };
+  sc.drawBoundary = function(){
+    /* 只画轮廓与顶点：形状名已在徽标 / 面板 / 顶部 chip 三处标注，
+       画布上再写一行会与入射点附近的角度数值、方向标签相撞。 */
+    for(var i=0;i<vs.length;i++){
+      var a=vs[i], b=vs[(i+1)%vs.length];
+      dashLine(a.x,a.y,b.x,b.y);
+      dot(a.x,a.y,2.8,'rgba(167,139,250,.9)');
+    }
+  };
+  sc.angleMode = 'boundary';
+  sc.regionLabels = [{x:cen.x, y:cen.y, t:'磁场区 '+bSym()}];
+}
+/* 预置正多边形 / 矩形 */
+function polyScene(sc, cfg, cx, cy, s){
+  attachPoly(sc, polyVerts(cfg, cx, cy, s), cfg.name);
+}
+
+function makeScene(type){
+  var cx = W/2, cy = H/2, s = Math.min(W,H);
+  var sc = { type:type, cx:cx, cy:cy, S:s, regionLabels:[] };
+
+  if(type === 'none'){
+    sc.inField = function(){ return true; };
+    sc.normalAt = function(){ return null; };
+    sc.project = function(x,y){ return { x:clamp(x,40,W-40), y:clamp(y,40,H-40) }; };
+    sc.entryDefault = { x:cx - s*0.17, y:cy };
+    sc.drawBoundary = function(){};
+    sc.angleMode = 'free';
+    sc.regionLabels = [{x:cx, y:H*0.14, t:'匀强磁场（全空间）'}];
+
+  } else if(type === 'line'){
+    /* 水平边界：分界线下移，上方磁场区占更大画面；内法线竖直向上 */
+    var yb = cy + H*0.16;
+    sc.yb = yb;
+    sc.inField = function(x,y){ return y <= yb + 0.5; };
+    sc.normalAt = function(){ return {x:0,y:-1}; };
+    sc.project = function(x,y){ return { x:clamp(x,46,W-46), y:yb }; };
+    sc.entryDefault = { x:cx - s*0.13, y:yb };
+    sc.drawBoundary = function(){
+      dashLine(0, yb, W, yb);
+      ctx.fillStyle = 'rgba(167,139,250,.85)';
+      ctx.font = '600 12.5px "PingFang SC",sans-serif';
+      ctx.textAlign='right'; ctx.textBaseline='middle';
+      ctx.fillText('磁场边界', W-16, yb-14);
+    };
+    sc.angleMode = 'boundary';
+    sc.regionLabels = [
+      {x:cx, y:H*0.14, t:'磁场区 ⊗'},
+      {x:cx, y:H*0.86, t:'无磁场区'}
+    ];
+
+  } else if(type === 'parallel'){
+    var x1 = cx - s*0.27, x2 = cx + s*0.27;
+    sc.x1 = x1; sc.x2 = x2;
+    sc.inField = function(x){ return x >= x1 - 0.5 && x <= x2 + 0.5; };
+    sc.nearLeft = function(x){ return Math.abs(x-x1) <= Math.abs(x-x2); };
+    sc.normalAt = function(px){ return sc.nearLeft(px) ? {x:1,y:0} : {x:-1,y:0}; };
+    sc.project = function(x,y){
+      return { x: sc.nearLeft(x) ? x1 : x2, y: clamp(y,46,H-46) };
+    };
+    sc.entryDefault = { x:x1, y:cy - s*0.10 };
+    sc.drawBoundary = function(){
+      dashLine(x1, 0, x1, H); dashLine(x2, 0, x2, H);
+      ctx.fillStyle='rgba(167,139,250,.85)'; ctx.font='600 12.5px "PingFang SC",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('边界 ①', x1, 22); ctx.fillText('边界 ②', x2, 22);
+    };
+    sc.angleMode = 'boundary';
+    sc.regionLabels = [{x:cx, y:H*0.13, t:'条带磁场区 ⊗'}];
+
+  } else if(type === 'acute'){
+    /* 一条边水平（向右），另一条边向上倾斜 34°，两射线夹角为锐角 */
+    var wedge = 34;                              // 锐角张角
+    var V = { x: cx - s*0.26, y: cy + s*0.15 };  // 顶点（左下方）
+    var dh = { x:1, y:0 };                       // 水平边：由顶点向右
+    var dt = rot({x:1,y:0}, wedge);              // 倾斜边：由顶点向右上（屏幕坐标 y 向下，故为负角）
+    var L  = s*0.74;
+    sc.V = V; sc.dh = dh; sc.dt = dt; sc.L = L; sc.wedge = wedge;
+    sc.nH = rot(dh,  90);                        // 水平边的内法线（指向楔形内部 = 上方）
+    sc.nT = rot(dt, -90);                        // 倾斜边的内法线（指向楔形内部 = 右下方）
+    sc.inField = function(x,y){
+      var dx = x-V.x, dy = y-V.y;
+      if(dx*dx+dy*dy < 1) return true;
+      var a = Math.atan2(dy,dx)/D2R;
+      var rel = ((a + wedge) % 360 + 360) % 360;
+      return rel <= wedge;
+    };
+    sc.normalAt = function(px,py){
+      var tH = (px-V.x)*dh.x + (py-V.y)*dh.y;
+      var tT = (px-V.x)*dt.x + (py-V.y)*dt.y;
+      var pH = { x:V.x+dh.x*tH, y:V.y+dh.y*tH };
+      var pT = { x:V.x+dt.x*tT, y:V.y+dt.y*tT };
+      return (Math.hypot(px-pH.x,py-pH.y) <= Math.hypot(px-pT.x,py-pT.y)) ? sc.nH : sc.nT;
+    };
+    sc.project = function(px,py){
+      var tH = clamp((px-V.x)*dh.x + (py-V.y)*dh.y, 30, L);
+      var tT = clamp((px-V.x)*dt.x + (py-V.y)*dt.y, 30, L);
+      var pH = { x:V.x+dh.x*tH, y:V.y+dh.y*tH };
+      var pT = { x:V.x+dt.x*tT, y:V.y+dt.y*tT };
+      var q = (Math.hypot(px-pH.x,py-pH.y) <= Math.hypot(px-pT.x,py-pT.y)) ? pH : pT;
+      return { x:clamp(q.x,14,W-14), y:clamp(q.y,14,H-14) };
+    };
+    sc.entryDefault = { x: V.x + L*0.56, y: V.y };   // 默认落在水平边上
+    sc.drawBoundary = function(){
+      // 水平边
+      dashLine(V.x, V.y, V.x+dh.x*L, V.y+dh.y*L);
+      // 倾斜边
+      dashLine(V.x, V.y, V.x+dt.x*L, V.y+dt.y*L);
+      dot(V.x, V.y, 3.2, 'rgba(167,139,250,.95)');
+      // 顶点角弧 + 度数
+      ctx.save();
+      ctx.strokeStyle='rgba(167,139,250,.85)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.arc(V.x, V.y, 44, Math.atan2(dt.y,dt.x), 0); ctx.stroke();
+      ctx.restore();
+      label(wedge+'°', V.x + 66, V.y - 12, 'rgba(196,181,253,.95)', 12.5, 'left');
+      // 边标注
+      label('水平边', V.x + L*0.72, V.y - 14, 'rgba(167,139,250,.85)', 11.5);
+      label('倾斜边', V.x + dt.x*L*0.62 + 34, V.y + dt.y*L*0.62 - 8, 'rgba(167,139,250,.85)', 11.5);
+    };
+    sc.angleMode = 'boundary';
+    sc.regionLabels = [{x: V.x + L*0.30, y: V.y - s*0.085, t:'磁场区 ⊗'}];
+
+  } else if(type === 'circle'){
+    var R = s*0.31;
+    sc.circle = { x:cx, y:cy, R:R };
+    sc.inField = function(x,y){ return Math.hypot(x-cx, y-cy) <= R + 0.5; };
+    sc.normalAt = function(px,py){
+      var d = len(px-cx, py-cy);
+      if(d < 1e-6) return { x:0, y:-1 };     // 圆心处法线无定义，取向上作为兜底
+      return { x:(cx-px)/d, y:(cy-py)/d };   // 指向圆内
+    };
+    sc.project = function(px,py){
+      var d = len(px-cx, py-cy);
+      return { x: cx + (px-cx)/d*R, y: cy + (py-cy)/d*R };
+    };
+    sc.entryDefault = { x: cx + R*Math.cos(158*D2R), y: cy + R*Math.sin(158*D2R) };
+    sc.drawBoundary = function(){
+      dashCircle(cx, cy, R);
+      ctx.fillStyle='rgba(167,139,250,.9)'; ctx.font='600 12.5px "PingFang SC",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('磁场区 '+bSym(), cx, cy - R + 26);
+    };
+    sc.angleMode = 'radial';
+    sc.regionLabels = [{x:cx, y:cy - R*0.45, t:'圆内磁场'}];
+
+  } else if(type === 'custom'){
+    attachPoly(sc, customVertsPx(), '自定义');
+
+  } else if(POLY[type]){
+    polyScene(sc, POLY[type], cx, cy, s);
+
+  } else { /* ring */
+    var r1 = s*0.115, r2 = s*0.335;
+    sc.ring = { x:cx, y:cy, r1:r1, r2:r2 };
+    sc.inField = function(x,y){
+      var d = Math.hypot(x-cx, y-cy);
+      return d >= r1 - 0.5 && d <= r2 + 0.5;
+    };
+    sc.normalAt = function(px,py){
+      var d = len(px-cx, py-cy);
+      if(d < 1e-6) return { x:0, y:-1 };     // 圆心处法线无定义，取向上作为兜底
+      return Math.abs(d-r2) <= Math.abs(d-r1)
+        ? { x:(cx-px)/d, y:(cy-py)/d }     // 外圆：指向圆心（进入环内）
+        : { x:(px-cx)/d, y:(py-cy)/d };    // 内圆：背离圆心（进入环内）
+    };
+    sc.project = function(px,py){
+      var d = len(px-cx, py-cy);
+      var R = (Math.abs(d-r2) <= Math.abs(d-r1)) ? r2 : r1;
+      return { x: cx + (px-cx)/d*R, y: cy + (py-cy)/d*R };
+    };
+    sc.entryDefault = { x: cx + r2*Math.cos(158*D2R), y: cy + r2*Math.sin(158*D2R) };
+    sc.drawBoundary = function(){
+      dashCircle(cx, cy, r1); dashCircle(cx, cy, r2);
+      ctx.fillStyle='rgba(167,139,250,.9)'; ctx.font='600 12.5px "PingFang SC",sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('环形磁场区 '+bSym(), cx, cy - r2 + 24);
+      ctx.fillText('无磁场', cx, cy);
+    };
+    sc.angleMode = 'radial';
+    sc.regionLabels = [{x:cx + r2*0.78, y:cy - r2*0.55, t:'环内磁场'}];
+  }
+  return sc;
+}
+
+/* ======================= 绘图小件 ======================= */
+function dashLine(x1,y1,x2,y2){
+  ctx.save();
+  ctx.strokeStyle='rgba(167,139,250,.72)'; ctx.lineWidth=2; ctx.setLineDash([9,6]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.restore();
+}
+function dashCircle(cx,cy,r){
+  ctx.save();
+  ctx.strokeStyle='rgba(167,139,250,.72)'; ctx.lineWidth=2; ctx.setLineDash([9,6]);
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
+function dot(x,y,r,c){ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); }
+function arrow(x1,y1,x2,y2,color,w,head){
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=w||2; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  var a=Math.atan2(y2-y1,x2-x1), L=head||10;
+  ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-L*Math.cos(a-0.42), y2-L*Math.sin(a-0.42));
+  ctx.lineTo(x2-L*Math.cos(a+0.42), y2-L*Math.sin(a+0.42));
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function label(txt,x,y,color,size,align){
+  ctx.save();
+  ctx.font='600 '+(size||12.5)+'px "PingFang SC",system-ui,sans-serif';
+  ctx.fillStyle=color||'#cbd5e1'; ctx.textAlign=align||'center'; ctx.textBaseline='middle';
+  ctx.fillText(txt,x,y);
+  ctx.restore();
+}
+/* 角弧：从 fromD 转到 toD，带数值标注；sweepDeg 显式指定弧度数以支持 >180° 大弧 */
+function angleArc(apex, fromD, toD, rad, color, txt, sweepDeg){
+  var a1 = Math.atan2(fromD.y, fromD.x);
+  var a2 = Math.atan2(toD.y, toD.x);
+  var d = a2 - a1;
+  while(d >  Math.PI) d -= Math.PI*2;
+  while(d < -Math.PI) d += Math.PI*2;
+  if(typeof sweepDeg === 'number') d = sweepDeg*D2R;   // 覆盖为完整 0–360° 弧
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.arc(apex.x, apex.y, rad, a1, a1+d, d<0); ctx.stroke();
+  // 弧端小刻度
+  ctx.beginPath();
+  ctx.moveTo(apex.x+Math.cos(a1)*(rad-5), apex.y+Math.sin(a1)*(rad-5));
+  ctx.lineTo(apex.x+Math.cos(a1)*(rad+5), apex.y+Math.sin(a1)*(rad+5));
+  ctx.stroke();
+  ctx.restore();
+  var am = a1 + d/2;
+  var lx = apex.x + Math.cos(am)*(rad+21), ly = apex.y + Math.sin(am)*(rad+21);
+  label(txt, lx, ly, color, 12.5);
+}
+/* 初速度方向控制柄：拖动它即可在图上直接旋转速度方向 */
+function drawDirHandle(E, v0){
+  var H = dirHandlePos();
+  ctx.save();
+  ctx.strokeStyle='rgba(52,211,153,.5)'; ctx.lineWidth=1.2; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(E.x+v0.x*56, E.y+v0.y*56);
+  ctx.lineTo(H.x, H.y); ctx.stroke();
+  ctx.restore();
+  dot(H.x,H.y,9,'rgba(6,42,36,.95)');
+  ctx.save();
+  ctx.strokeStyle='#34d399'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(H.x,H.y,9,0,Math.PI*2); ctx.stroke();
+  ctx.restore();
+  dot(H.x,H.y,2.6,'#a7f3d0');
+  label('方向', H.x - v0.y*19, H.y + v0.x*19, 'rgba(110,231,183,.85)', 10.5);
+}
+
+/* ======================= 状态 ======================= */
+var curType = 'line';
+var scene = null;
+var sim = null;
+var AUTO_PLAY = false;        // 不自动播放：须点入射点处的启动按钮
+var paused = true;            // 初始待启动，粒子停在入射点
+var showGhosts = false;       // 默认不显示残影；开关同时是「记录闸门」：关闭期间调节参数不记录、不显示
+var ghostMode = null;         // null 未调节 | 'angle' 角度残影 | 'radius' 放缩圆残影
+var angleRange = null;        // 角度残影：使用者扫过的「展开角」范围 {min,max}（可超出 0–360，见 angleCont）
+var angleCont = null;         // 连续角：把 0–360° 环绕角按最短增量展开，避免顺时针越过 0° 时范围被撑成整圈
+var vRange = null;            // 使用者调节过的初速度范围 {min,max}（滑块值）
+var ghostPaths = [];          // 当前残影轨迹族 [{deg|v, path}]
+var ghostSig = '';            // 参数签名，变化时才重算轨迹族
+var ghostCache = {};          // 物理参数 → 完整轨迹，避免拖动时重复计算
+var GHOST_STEP_DEG = 10;      // 角度残影固定间隔 10°（不可选）
+var V_STEP = 5;               // 放缩圆残影固定间隔 0.1 r₀（滑块 5 单位）
+var chargeSign = 1;       // +1 正电荷 / -1 负电荷
+var bSign = 1;            // +1 B 垂直纸面向里(⊗) / -1 向外(⊙)
+var instantMode = false;  // 完整轨迹（无运动动画）模式
+var dragMode = null;          // 'btn' 启动按钮 | 'dir' 方向柄 | 'entry' 入射点
+var pressPt = null;
+var angleTarget = null;       // 方向柄拖动的目标角（非空时由主循环平滑逼近）
+var angleFollowDispatch = false;  // 标记：本次 input 事件由阻尼跟随内部派发
+var ANGLE_RATE = 220;         // 最大角速度（°/秒）：鼠标快扫时角度匀速跟上，不会瞬间跳一大片
+var OMEGA = 2.0;              // 角速度（恒定：T = 2πm/(qB) 与 v 无关）
+var SNAP_DIST = 26;           // 距边界多少像素内自动吸附到边界
+var BTN_D = 60;               // 启动按钮离入射点的距离（沿速度方向的垂线）
+var HANDLE_D = 88;            // 方向控制柄离入射点的距离（沿速度方向）
+var vSv = document.getElementById('vSv');
+var angleSv = document.getElementById('angleSv');
+var trailSv = document.getElementById('trailSv');
+function trailLevel(){ return parseFloat(trailSv.value)/100; }   // 0..1 残影浓淡
+
+function radiusPx(sc, vv){
+  var v = (vv === undefined) ? parseFloat(vSv.value) : vv;
+  return (sc||scene).S * 0.145 * (v/50);                       // v=150 → 3 r₀
+}
+function thetaVal(){ return parseFloat(angleSv.value); }
+function vNorm(){ return parseFloat(vSv.value)/50; }
+
+/* 把屏幕向量换算成「数学角」（y 轴向上），单位：度 */
+function angleOf(u){ return Math.atan2(-u.y, u.x)/D2R; }
+
+/* 初始速度方向（单位向量）：θ 相对磁场边界定义（由场景 angleMode 决定）
+   - boundary：θ=0 沿边界方向，θ=90° 垂直射入（沿内法线）
+   - radial  ：θ 与切线的关系（圆/环）
+   - free    ：无边界，θ 相对水平向右 */
+function dirVectorFor(sc, th){
+  return rot({x:1,y:0}, th);
+}
+function dirVector(){ return dirVectorFor(scene, thetaVal()); }
+
+/* 由鼠标相对入射点的方向，反算速度方向 θ（0–360°，整周无死区）
+   注意：θ 是绝对方向（相对水平向右），与入射点位置、边界法线无关，
+   因此拖动入射点（含双直线边界的左右两侧）都不会改变速度方向。 */
+function thetaFromDir(sc, E, mx, my){
+  var d = len(mx,my), m = { x:mx/d, y:my/d };
+  return ((angleOf(m) % 360) + 360) % 360;
+}
+
+/* 选择入射点：场外或贴近边界 → 吸附到边界；否则保留场内任意点 */
+function chooseEntry(px,py,sc){
+  sc = sc || scene;
+  px = clamp(px, 8, W-8); py = clamp(py, 8, H-8);
+  if(sc.type === 'none') return sc.project(px,py);
+  var q = sc.project(px,py);
+  var d = Math.hypot(px-q.x, py-q.y);
+  if(!sc.inField(px,py) || d <= SNAP_DIST) return { x:q.x, y:q.y };
+  return { x:px, y:py };
+}
+function onBoundary(){
+  if(!scene || scene.type === 'none') return false;
+  var E = scene.entry, q = scene.project(E.x, E.y);
+  return Math.hypot(E.x-q.x, E.y-q.y) < 1.5;
+}
+
+/* ======================= 仿真 ======================= */
+function restart(){
+  if(!scene) return;
+  var v0 = dirVector();
+  sim = {
+    p: { x:scene.entry.x, y:scene.entry.y },
+    v: { x:v0.x, y:v0.y },
+    path: [{ x:scene.entry.x, y:scene.entry.y }],
+    done: false,
+    turned: 0,
+    out: false,      // 是否已射出磁场（射出即停）
+    closed: false    // 无边界模式是否已转满一圈
+  };
+  syncRunUI();
+}
+
+/* ======================= 启动 / 暂停 ======================= */
+function runState(){
+  if(instantMode) return 'instant';           // 完整轨迹（无动画）模式
+  if(sim && sim.done) return 'replay';       // 已停止 → 重播
+  if(!paused) return 'pause';                // 播放中 → 暂停
+  if(sim && (sim.turned > 0 || sim.path.length > 1)) return 'resume';
+  return 'start';                            // 初始待启动
+}
+function toggleRun(){
+  if(editMode) return;                        // 绘制边界模式：先完成绘制再启动
+  if(instantMode){                            // 「播放动画」→ 切回动画模式并从头播放
+    instantMode = false; updatePhysicsUI();
+    restart(); paused = false; syncRunUI();
+    return;
+  }
+  var st = runState();
+  if(st === 'replay'){ restart(); paused = false; }
+  else if(!paused){ paused = true; }
+  else {
+    if(st === 'start') restart();      // 从入射点干净起步
+    paused = false;                         // 暂停中 → 原位继续
+  }
+  syncRunUI();
+}
+var lastSyncSt = null;
+function syncRunUI(){
+  var st = runState(), pb = document.getElementById('pauseBtn');
+  if(!pb || st === lastSyncSt) return;      // 状态未变则不写 DOM
+  lastSyncSt = st;
+  pb.textContent = { start:'启动', pause:'暂停', resume:'继续', replay:'重播', instant:'播放动画' }[st];
+  pb.classList.toggle('on', st === 'pause');
+}
+/* 启动按钮几何：位于入射点沿速度方向逆时针 90° 一侧，避开速度箭头与方向柄 */
+function runBtnGeom(){
+  var E = scene.entry, v0 = dirVector(), w = 78, h = 26;
+  var bx = clamp(E.x + v0.y*BTN_D, w/2+6, W-w/2-6);
+  var by = clamp(E.y - v0.x*BTN_D, h/2+6, H-h/2-6);
+  return { x:bx-w/2, y:by-h/2, w:w, h:h, cx:bx, cy:by };
+}
+function dirHandlePos(){
+  var E = scene.entry, v0 = dirVector();
+  return { x:clamp(E.x + v0.x*HANDLE_D, 14, W-14),
+           y:clamp(E.y + v0.y*HANDLE_D, 14, H-14) };
+}
+function inRect(x,y,g,pad){
+  pad = pad || 0;
+  return x >= g.x-pad && x <= g.x+g.w+pad && y >= g.y-pad && y <= g.y+g.h+pad;
+}
+
+/* 在 p0 处以单位速度 v0 前进 dt 秒后的位置与速度方向
+   sg = sign(q·B)：圆心位于速度的另一侧、回旋方向相反；单独反转 q 或 B 都会翻转轨迹。 */
+function posAt(p0, v0, dt, inF, r, sp){
+  if(inF){
+    var sg = spin();
+    var c = { x: p0.x + sg*r*v0.y, y: p0.y - sg*r*v0.x };
+    var a = Math.atan2(p0.y-c.y, p0.x-c.x);
+    var a2 = a - sg*OMEGA*dt;
+    return {
+      p: { x: c.x + r*Math.cos(a2), y: c.y + r*Math.sin(a2) },
+      v: { x: sg*Math.sin(a2), y: -sg*Math.cos(a2) },
+      c: c, a2: a2, da: OMEGA*dt
+    };
+  }
+  return {
+    p: { x: p0.x + v0.x*sp*dt, y: p0.y + v0.y*sp*dt },
+    v: { x: v0.x, y: v0.y },
+    da: 0
+  };
+}
+
+function stepSim(dt){
+  if(!sim || sim.done) return;
+  var SUB = 5, h = dt/SUB;
+  for(var i=0;i<SUB;i++){
+    if(sim.done) return;
+    var r = radiusPx(), sp = OMEGA*r;
+    var p0 = sim.p, v0 = sim.v;
+    var inF = scene.inField(p0.x, p0.y);
+    var s1 = posAt(p0, v0, h, inF, r, sp);
+
+    if(scene.inField(s1.p.x, s1.p.y) !== inF){
+      // 二分找过界点
+      var lo = 0, hi = h, best = s1;
+      for(var k=0;k<26;k++){
+        var mid = (lo+hi)/2;
+        var sm = posAt(p0, v0, mid, inF, r, sp);
+        if(scene.inField(sm.p.x, sm.p.y) === inF){ lo = mid; best = sm; }
+        else hi = mid;
+      }
+      sim.turned += best.da || 0;
+      sim.p = best.p; sim.v = best.v;
+      // 由磁场内穿过边界射出 → 立即停在出射点，不再做场外直线运动
+      if(inF){ sim.out = true; sim.done = true; }
+    } else {
+      sim.turned += s1.da || 0;
+      sim.p = s1.p; sim.v = s1.v;
+    }
+
+    var last = sim.path[sim.path.length-1];
+    if(Math.hypot(sim.p.x-last.x, sim.p.y-last.y) > 1.6){
+      sim.path.push({ x:sim.p.x, y:sim.p.y });
+      if(sim.path.length > 3200) sim.path.shift();
+    }
+    // 转满完整一周（360°）即停止运动；射出磁场由上面的「出场即停」优先处理
+    if(sim.turned >= Math.PI*2){ sim.done = true; if(scene.type === 'none') sim.closed = true; }
+    // 兜底：异常飞出画布
+    if(sim.p.x < -140 || sim.p.x > W+140 || sim.p.y < -140 || sim.p.y > H+140){
+      sim.done = true;
+    }
+  }
+}
+
+/* ======================= 渲染 ======================= */
+var starSeed = [];
+(function(){
+  for(var i=0;i<130;i++) starSeed.push({x:Math.random(),y:Math.random(),r:0.4+Math.random()*0.9,a:0.08+Math.random()*0.22});
+})();
+
+function drawBg(){
+  var g = ctx.createRadialGradient(W*0.5, H*0.42, 40, W*0.5, H*0.5, Math.max(W,H)*0.78);
+  g.addColorStop(0,'#131f36'); g.addColorStop(0.55,'#0d1526'); g.addColorStop(1,'#070c16');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<starSeed.length;i++){
+    var s=starSeed[i];
+    ctx.globalAlpha=s.a; ctx.fillStyle='#cfe4ff';
+    ctx.beginPath(); ctx.arc(s.x*W, s.y*H, s.r, 0, Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+/* 绘制边界模式：顶点手柄 + 半透明预览（无发光） */
+function drawEditOverlay(){
+  var vs = customVertsPx();
+  if(vs.length >= 3){
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(vs[0].x, vs[0].y);
+    for(var i=1;i<vs.length;i++) ctx.lineTo(vs[i].x, vs[i].y);
+    ctx.closePath();
+    ctx.fillStyle='rgba(96,165,250,.11)'; ctx.fill();
+    ctx.setLineDash([9,6]); ctx.strokeStyle='rgba(96,165,250,.9)'; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.restore();
+  } else if(vs.length > 0){
+    ctx.save();
+    ctx.strokeStyle='rgba(96,165,250,.85)'; ctx.lineWidth=1.8; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(vs[0].x, vs[0].y);
+    for(var j=1;j<vs.length;j++) ctx.lineTo(vs[j].x, vs[j].y);
+    ctx.stroke(); ctx.restore();
+  }
+  for(var k=0;k<vs.length;k++){
+    var v=vs[k];
+    dot(v.x, v.y, 8, k===editDrag ? 'rgba(6,78,59,.98)' : 'rgba(6,42,36,.95)');
+    ctx.save();
+    ctx.strokeStyle='#34d399'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(v.x, v.y, 8, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    dot(v.x, v.y, 2.4, '#a7f3d0');
+    label(String(k+1), v.x+13, v.y-11, '#a7f3d0', 11, 'left');
+  }
+}
+
+function drawFieldSymbols(){
+  var step = Math.max(40, Math.min(W,H)*0.072);
+  ctx.save();
+  ctx.font = '12px ui-monospace,Menlo,monospace';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle = bSign>0 ? 'rgba(125,211,252,.30)' : 'rgba(196,181,253,.34)';
+  var sym = bSym();
+  for(var y=step*0.62; y<H-6; y+=step){
+    for(var x=step*0.62; x<W-6; x+=step){
+      if(scene.inField(x,y)) ctx.fillText(sym, x, y);
+    }
+  }
+  ctx.restore();
+}
+
+/* 以某个初速度方向 θ 生成一条「完整轨迹」：纯函数，不影响当前动画状态。
+   用与 stepSim 相同的解析步进 / 过界二分，保证残影族与主轨迹形状一致。 */
+function traceFullPath(sc, E, th, vv){
+  var v0 = dirVectorFor(sc, th);
+  var r = radiusPx(sc, vv), sp = OMEGA*r;
+  var st = { p:{x:E.x,y:E.y}, v:{x:v0.x,y:v0.y}, turned:0, done:false, out:false };
+  var path = [{ x:E.x, y:E.y }];
+  var SUB = 5, h = 0.016/SUB, guard = 0;
+  while(!st.done && guard++ < 2500){
+    for(var i=0;i<SUB && !st.done;i++){
+      var p0 = st.p, vv = st.v;
+      var inF = sc.inField(p0.x, p0.y);
+      var s1 = posAt(p0, vv, h, inF, r, sp);
+      if(sc.inField(s1.p.x, s1.p.y) !== inF){
+        var lo=0, hi=h, best=s1;
+        for(var k=0;k<26;k++){
+          var mid=(lo+hi)/2, sm=posAt(p0,vv,mid,inF,r,sp);
+          if(sc.inField(sm.p.x,sm.p.y)===inF){ lo=mid; best=sm; } else hi=mid;
+        }
+        st.turned += best.da||0; st.p=best.p; st.v=best.v;
+        if(inF){ st.out=true; st.done=true; }
+      } else {
+        st.turned += s1.da||0; st.p=s1.p; st.v=s1.v;
+      }
+      if(st.turned >= Math.PI*2) st.done=true;      // 完整一周即停
+      if(st.p.x < -140 || st.p.x > W+140 || st.p.y < -140 || st.p.y > H+140) st.done=true;
+    }
+    var last = path[path.length-1];
+    if(Math.hypot(st.p.x-last.x, st.p.y-last.y) > 1.6) path.push({ x:st.p.x, y:st.p.y });
+    if(path.length > 3200) break;
+  }
+  return path;
+}
+
+/* 残影模型：显示开关同时是「记录闸门」与「记录起点」（默认关）。
+   关闭期间调节参数既不记录也不显示；点开开关时清空此前历史，以当前方向为唯一起点，
+   此后每次调节才累积范围并显示 —— 即「只显示点击显示之后调出的轨迹」。
+   调「速度方向」→ 角度残影（每 10° 一条）；调「初速度」→ 放缩圆残影（不同半径）。两者互斥。
+   角度是 0–360° 环绕量：用线性 min/max 记范围，顺时针越过 0° 时会从 ~0 跳到 ~359，
+   把范围撑成几乎整圈 → 残影突然铺满。故用 angleCont 把角度按「最短增量」展开成连续量：
+   30°→0°→340° 记为 30→0→-20，跨度仅 50°，采样后再归一化回 0–360 画轨迹。 */
+function setGhostMode(mode){
+  if(!showGhosts) return;     // 显示关闭：调节参数不记录（之前的轨迹不显示）
+  if(ghostMode !== mode){
+    ghostMode = mode;
+    angleRange = null;
+    angleCont = null;        // 换一种残影：连续角基准重新开始
+    vRange = null;
+  }
+  ghostSig = '';             // 只标脏签名，绝不改 showGhosts（显示开关只由按钮控制）
+}
+function extendAngleRange(th){
+  if(!showGhosts) return;     // 显示关闭期间不累积历史
+  var t = ((th % 360) + 360) % 360;
+  if(angleRange === null || angleCont === null){
+    angleCont = t;                                   // 新的调节序列：以当前角为连续量起点
+    angleRange = { min:t, max:t };
+  } else {
+    var last = ((angleCont % 360) + 360) % 360;
+    var d = t - last;
+    while(d > 180) d -= 360;                         // 取跨 0/360 的最短增量
+    while(d < -180) d += 360;
+    angleCont += d;
+    angleRange.min = Math.min(angleRange.min, angleCont);
+    angleRange.max = Math.max(angleRange.max, angleCont);
+  }
+  ghostSig = '';
+}
+function extendVRange(v){
+  if(!showGhosts) return;     // 显示关闭期间不累积历史
+  if(!vRange) vRange = { min:v, max:v };
+  else { vRange.min = Math.min(vRange.min, v); vRange.max = Math.max(vRange.max, v); }
+  ghostSig = '';
+}
+function syncGhostUI(){
+  var b = document.getElementById('ghostBtn'), t = document.getElementById('ghostRangeTxt');
+  var lab = document.getElementById('ghostRangeLab');
+  if(lab) lab.textContent = ghostMode==='angle' ? '角度残影范围（10°）' :
+                           (ghostMode==='radius' ? '放缩圆范围（0.1 r₀）' : '残影范围');
+  if(b){
+    var gt = showGhosts ? '隐藏残影' : '显示残影';
+    var gw = b.querySelector('.sw-txt');
+    if(gw) gw.textContent = gt; else b.textContent = gt;   // 开关式按钮：只改文字，不破坏轨道结构
+    b.classList.toggle('on', showGhosts);          // 按钮始终可用，只作显示开关
+    b.setAttribute('aria-checked', showGhosts ? 'true' : 'false');
+    b.title = (showGhosts ? '点击隐藏残影' : '点击显示残影') +
+              (ghostMode === 'angle' ? '（角度残影）' :
+               ghostMode === 'radius' ? '（放缩圆残影）' : '（尚未调节，暂无残影）');
+  }
+  if(t){
+    if(!ghostMode) t.textContent = '未调节';
+    else if(ghostMode === 'angle')
+      t.textContent = angleRange ? ('扫过 '+Math.round(angleRange.max-angleRange.min)+'° · '+
+                                    (Math.floor((angleRange.max-angleRange.min)/GHOST_STEP_DEG)+1)+' 个方向') : '—';
+    else
+      t.textContent = vRange ? ('r '+(vRange.min/50).toFixed(2)+'–'+(vRange.max/50).toFixed(2)+' r₀') : '—';
+  }
+}
+/* 在 [min,max] 内按 step 取整铺满，并补上两端与当前值，去重排序 */
+function sampleRange(range, step, current){
+  if(!range) return [];
+  var lo = range.min, hi = range.max, vals = [];
+  var a = Math.ceil(lo/step - 1e-9)*step;
+  for(var x=a; x<=hi+1e-9 && vals.length<80; x+=step) vals.push(+x.toFixed(3));
+  [lo, hi, current].forEach(function(v){
+    if(v>=lo-1e-9 && v<=hi+1e-9 &&
+       !vals.some(function(u){ return Math.abs(u-v)<1e-6; })) vals.push(+v.toFixed(3));
+  });
+  vals.sort(function(p,q){ return p-q; });
+  return vals;
+}
+function ghostPathFor(sc, th, vv){
+  var key = [sc.type, sc.entry.x.toFixed(1), sc.entry.y.toFixed(1),
+             th.toFixed(2), vv.toFixed(1), chargeSign, bSign,
+             W.toFixed(0), H.toFixed(0),
+             customVerts.map(function(p){ return p.x.toFixed(3)+','+p.y.toFixed(3); }).join(';')
+            ].join('|');
+  if(Object.keys(ghostCache).length > 600) ghostCache = {};
+  if(!ghostCache[key]) ghostCache[key] = traceFullPath(sc, sc.entry, th, vv);
+  return ghostCache[key];
+}
+function currentGhostSig(){
+  if(!scene) return 'none';
+  return [curType, scene.entry.x.toFixed(1), scene.entry.y.toFixed(1),
+          vSv.value, angleSv.value, chargeSign, bSign,
+          showGhosts?1:0, ghostMode||'none',
+          angleRange ? angleRange.min.toFixed(1)+'~'+angleRange.max.toFixed(1) : '',
+          vRange ? vRange.min.toFixed(1)+'~'+vRange.max.toFixed(1) : '',
+          editMode?1:0, W.toFixed(0), H.toFixed(0),
+          customVerts.map(function(p){ return p.x.toFixed(3)+','+p.y.toFixed(3); }).join(';')
+         ].join('|');
+}
+function buildGhostFamily(){
+  ghostPaths = [];
+  if(!showGhosts || !ghostMode || !scene || editMode) return;
+  if(ghostMode === 'angle'){
+    var curC = (angleCont === null) ? thetaVal() : angleCont;   // 用展开角补「当前方向」，跨 0° 也不会落空
+    var degs = sampleRange(angleRange, GHOST_STEP_DEG, curC);
+    var vCur = parseFloat(vSv.value);
+    var seen = {};
+    for(var i=0;i<degs.length;i++){
+      var th = ((degs[i] % 360) + 360) % 360;
+      var key = th.toFixed(2);
+      if(seen[key]) continue;                  // 展开超过整圈时同一方向去重，避免重复画
+      seen[key] = 1;
+      var p = ghostPathFor(scene, th, vCur);
+      if(p.length > 1) ghostPaths.push({ deg:th, path:p });
+    }
+  } else {
+    var vs = sampleRange(vRange, V_STEP, parseFloat(vSv.value));
+    var thCur = thetaVal(), vMin = parseFloat(vSv.min), vMax = parseFloat(vSv.max);
+    for(var j=0;j<vs.length;j++){
+      var vv = clamp(vs[j], vMin, vMax);
+      var p2 = ghostPathFor(scene, thCur, vv);
+      if(p2.length > 1) ghostPaths.push({ v:vv, path:p2 });
+    }
+  }
+}
+function ensureGhostFamily(){
+  var sig = currentGhostSig();
+  if(sig === ghostSig) return;
+  ghostSig = sig;
+  buildGhostFamily();
+}
+
+/* 残影轨迹族：细虚线、无荧光、不标角度；当前入射方向 / 当前半径对应的完整轨迹也在其中 */
+function drawGhostFamily(){
+  if(!showGhosts || !ghostMode || !ghostPaths.length) return;
+  var lv = trailLevel();
+  if(lv <= 0.01) return;
+  var a = 0.14 + 0.24*lv;
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.setLineDash([7,5]);
+  ctx.lineWidth = 1.0 + 0.4*lv;
+  ctx.strokeStyle = 'rgba(150,186,216,'+a.toFixed(3)+')';
+  for(var i=0;i<ghostPaths.length;i++){
+    var g = ghostPaths[i], p = g.path;
+    if(p.length < 2) continue;
+    ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+    for(var j=1;j<p.length;j++) ctx.lineTo(p[j].x,p[j].y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* 当前轨迹：细实线 + 近端渐隐尾迹 + 沿路小箭头；全程无发光，避免刺眼 */
+function drawPath(){
+  var p = sim.path;
+  if(p.length<2) return;
+  var lv = trailLevel();
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  // 1) 主轨迹：柔和蓝细实线（不发荧光）
+  ctx.strokeStyle = 'rgba(140,186,222,'+(0.72+0.20*lv).toFixed(3)+')';
+  ctx.lineWidth = 1.5 + 0.5*lv;
+  ctx.beginPath(); ctx.moveTo(p[0].x,p[0].y);
+  for(var i=1;i<p.length;i++) ctx.lineTo(p[i].x,p[i].y);
+  ctx.stroke();
+  // 2) 近端渐隐尾迹（略亮，但仍细）
+  var tailN = Math.min(p.length-1, Math.round(24 + 72*lv));
+  var start = p.length-1-tailN;
+  for(var s=start; s<p.length-1; s+=6){
+    var e = Math.min(p.length-1, s+6), t = (e-start)/tailN;
+    ctx.strokeStyle='rgba(176,214,238,'+(0.08+0.36*t).toFixed(3)+')';
+    ctx.lineWidth = 1.0 + 1.0*t;
+    ctx.beginPath(); ctx.moveTo(p[s].x,p[s].y);
+    for(var k=s+1;k<=e;k++) ctx.lineTo(p[k].x,p[k].y);
+    ctx.stroke();
+  }
+  // 3) 沿路径的小方向箭头（每约 58px 一个），明确运动方向
+  var acc = 0;
+  ctx.fillStyle = 'rgba(190,220,240,.72)';
+  for(var m=1;m<p.length;m++){
+    var dx=p[m].x-p[m-1].x, dy=p[m].y-p[m-1].y, d=Math.hypot(dx,dy);
+    if(d < 0.001) continue;
+    acc += d;
+    if(acc >= 58){
+      acc = 0;
+      var ux=dx/d, uy=dy/d, ax=p[m].x, ay=p[m].y;
+      ctx.beginPath();
+      ctx.moveTo(ax+ux*5, ay+uy*5);
+      ctx.lineTo(ax-ux*3-uy*2.8, ay-uy*3+ux*2.8);
+      ctx.lineTo(ax-ux*3+uy*2.8, ay-uy*3-ux*2.8);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* 直线类边界的「入射角」：由绝对速度方向与当前边界的锐角夹角计算；
+   夹角>90° 时切换到边界另一侧，显示值始终不超过 90°。 */
+function boundaryAngleInfo(sc){
+  sc = sc || scene;
+  var n = sc.normalAt(sc.entry.x, sc.entry.y);
+  var t1 = rot(n, -90);                       // 当前边界的一侧参考方向
+  var v = dirVectorFor(sc, thetaVal());
+  var a = Math.acos(clamp(t1.x*v.x + t1.y*v.y, -1, 1))/D2R;   // 与「这一侧」的夹角 0–180
+  var other = a > 90;
+  var ref = other ? { x:-t1.x, y:-t1.y } : t1;
+  return { deg: other ? 180-a : a, ref:ref, other:other, t1:t1, v:v };
+}
+
+/* 入射点处的角度标注 */
+function drawAngleAnnotation(){
+  var E = scene.entry;
+  var v0 = dirVector();
+  var L = 56;
+
+  // 初速度箭头（v₀ 标签移到箭头中段侧方，避免与方向柄重叠）
+  arrow(E.x, E.y, E.x+v0.x*L, E.y+v0.y*L, '#f87171', 2, 9);
+  label('v₀', E.x+v0.x*38 - v0.y*16, E.y+v0.y*38 + v0.x*16, '#fca5a5', 13);
+
+  if(scene.angleMode === 'free'){
+    // 无边界：与水平方向夹角
+    angleArc(E, {x:1,y:0}, v0, 38, '#34d399', thetaVal().toFixed(0)+'°', -thetaVal());
+    drawDirHandle(E, v0);
+    return;
+  }
+
+  if(scene.angleMode === 'boundary'){
+    var info = boundaryAngleInfo();
+    // 灰色参考箭头指向所取的那一侧边界；绿色角弧只标 0–90° 的入射角
+    arrow(E.x, E.y, E.x+info.ref.x*62, E.y+info.ref.y*62, 'rgba(148,163,184,.7)', 1.3, 7);
+    angleArc(E, info.ref, info.v, 40, '#34d399', info.deg.toFixed(0)+'°');
+  } else {
+    // 圆形/环形：画半径连线，角弧标 φ = 速度与半径连线夹角
+    var C = scene.type === 'ring' ? {x:scene.ring.x, y:scene.ring.y}
+                                  : {x:scene.circle.x, y:scene.circle.y};
+    ctx.save();
+    ctx.strokeStyle='rgba(148,163,184,.5)'; ctx.lineWidth=1.1; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(E.x, E.y); ctx.stroke();
+    ctx.restore();
+    label('半径连线', (C.x+E.x)/2, (C.y+E.y)/2 - 10, 'rgba(148,163,184,.85)', 11);
+    var nr = scene.normalAt(E.x, E.y);
+    var phi = Math.acos(clamp(nr.x*v0.x + nr.y*v0.y, -1, 1)) / D2R;
+    angleArc(E, nr, v0, 40, '#34d399', phi.toFixed(0)+'°');
+  }
+  drawDirHandle(E, v0);
+}
+
+function drawParticle(){
+  var p = sim.p;
+  // 当前速度箭头（射出磁场后粒子已停止，不再画速度箭头）
+  if(!sim.out){
+    var sp = 34;
+    arrow(p.x, p.y, p.x+sim.v.x*sp, p.y+sim.v.y*sp, 'rgba(248,113,113,.85)', 1.6, 7);
+  }
+  // 粒子：小而清晰的实心点，不加发光
+  dot(p.x, p.y, 4.4, 'rgba(251,191,36,.95)');
+  dot(p.x, p.y, 1.9, '#fffbeb');
+}
+
+/* 入射点旁的启动/暂停按钮（画在 canvas 上，可直接点击） */
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function drawRunButton(){
+  var E = scene.entry, g = runBtnGeom(), st = runState();
+  // 与入射点的关联虚线
+  ctx.save();
+  ctx.strokeStyle='rgba(52,211,153,.28)'; ctx.lineWidth=1; ctx.setLineDash([3,4]);
+  ctx.beginPath(); ctx.moveTo(E.x,E.y); ctx.lineTo(g.cx,g.cy); ctx.stroke();
+  ctx.restore();
+  // 胶囊底盘（静态描边提示可点，无脉冲发光）
+  ctx.save();
+  roundRectPath(g.x,g.y,g.w,g.h,13);
+  ctx.fillStyle = (st === 'pause') ? 'rgba(30,41,59,.94)' : 'rgba(6,44,38,.94)';
+  ctx.fill();
+  ctx.restore();
+  // 边框 + 图标 + 文字
+  ctx.save();
+  roundRectPath(g.x,g.y,g.w,g.h,13);
+  ctx.strokeStyle = (st === 'pause') ? 'rgba(251,191,36,.9)' : 'rgba(52,211,153,.9)';
+  ctx.lineWidth=1.6; ctx.stroke();
+  var ix = g.x+16, iy = g.cy;
+  ctx.fillStyle = (st === 'pause') ? '#fbbf24' : '#6ee7b7';
+  if(st === 'pause'){
+    ctx.fillRect(ix-4, iy-6, 3, 12); ctx.fillRect(ix+1.5, iy-6, 3, 12);
+  } else if(st === 'replay'){
+    ctx.font='700 15px "PingFang SC",system-ui,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('↻', ix, iy+0.5);
+  } else {
+    ctx.beginPath(); ctx.moveTo(ix-3.5,iy-6); ctx.lineTo(ix+6,iy);
+    ctx.lineTo(ix-3.5,iy+6); ctx.closePath(); ctx.fill();
+  }
+  ctx.font='600 12px "PingFang SC",system-ui,sans-serif';
+  ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#e6edf7';
+  ctx.fillText({start:'启动',pause:'暂停',resume:'继续',replay:'重播',instant:'动画'}[st], g.x+29, g.cy+0.5);
+  ctx.restore();
+}
+
+/* 运动时间：t = 转过的角度 / 角速度 ω（OMEGA）。示意模型时间，
+   周期 T = 2π/ω 与速度无关，因此时间只取决于粒子在磁场中转过的角度。 */
+function motionTimeSec(){ return sim ? sim.turned / OMEGA : 0; }
+/* 停止后在终点 / 出射点附近标注总运动时间，带半透明底板保证压在轨迹上仍清晰 */
+function drawMotionTime(){
+  if(!sim || !sim.done) return;
+  var ex = sim.p.x, ey = sim.p.y;
+  var txt = 't = ' + motionTimeSec().toFixed(2) + ' s';
+  var right = ex < W - 180;
+  var x = clamp(ex + (right ? 18 : -18), 92, W-92);
+  var y = clamp(ey + (sim.out ? 6 : 30), 24, H-24);
+  ctx.save();
+  ctx.font='600 12px "PingFang SC",system-ui,sans-serif';
+  var w = ctx.measureText(txt).width + 16, h = 22;
+  var bx = right ? x - 8 : x - w + 8, by = y - h/2;
+  ctx.fillStyle='rgba(10,18,34,.86)'; ctx.fillRect(bx, by, w, h);
+  ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1;
+  ctx.strokeRect(bx+.5, by+.5, w-1, h-1);
+  ctx.restore();
+  label(txt, bx + 8, y, 'rgba(253,224,141,.98)', 12, 'left');
+}
+function draw(){
+  if(!W) return;
+  ctx.clearRect(0,0,W,H);
+  drawBg();
+  if(editMode){ drawEditOverlay(); return; }   // 绘制边界模式：只显示顶点编辑层
+  drawFieldSymbols();
+
+  // 区域文字
+  for(var i=0;i<scene.regionLabels.length;i++){
+    var r = scene.regionLabels[i];
+    label(r.t.replace(/[⊗⊙]/g, bSym()), r.x, r.y, 'rgba(148,178,214,.55)', 12);
+  }
+
+  scene.drawBoundary();
+  ensureGhostFamily();
+  drawGhostFamily();
+  drawPath();
+
+  // 圆心与半径（粒子仍在磁场中时显示）
+  if(!sim.out){
+    var r = radiusPx();
+    var inF = scene.inField(sim.p.x, sim.p.y);
+    if(inF){
+      var sg = spin();
+      var c = { x: sim.p.x + sg*r*sim.v.y, y: sim.p.y - sg*r*sim.v.x };
+      ctx.save();
+      ctx.strokeStyle='rgba(251,191,36,.30)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.moveTo(c.x,c.y); ctx.lineTo(sim.p.x,sim.p.y); ctx.stroke();
+      ctx.restore();
+      dot(c.x, c.y, 2.6, 'rgba(251,191,36,.75)');
+    }
+  }
+
+  // 出射点提示：射出磁场即停止运动
+  if(sim.out){
+    var ex = sim.p.x, ey = sim.p.y;
+    ctx.save();
+    ctx.strokeStyle='rgba(251,191,36,.9)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(ex, ey, 10, 0, Math.PI*2); ctx.stroke();
+    ctx.restore();
+    var lx = clamp(ex + 16, 60, W-60), ly = clamp(ey - 18, 20, H-20);
+    label('出射点 · 停止', lx, ly, 'rgba(251,191,36,.95)', 12, ex > W-160 ? 'right' : 'left');
+  }
+
+  // 入射点（吸附到边界时转为紫色，提示「边界入射」）
+  ctx.save();
+  ctx.strokeStyle = onBoundary() ? '#c4b5fd' : '#e2e8f0';
+  ctx.lineWidth   = onBoundary() ? 2.4 : 2;
+  ctx.beginPath(); ctx.arc(scene.entry.x, scene.entry.y, 6, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+
+  drawAngleAnnotation();
+  drawRunButton();
+  drawMotionTime();        // 停止后：在出射点 / 终点旁标注运动时间
+  drawParticle();          // 粒子最上层，不被按钮遮挡
+}
+
+/* ======================= 主循环 ======================= */
+var last = 0;
+function loop(t){
+  var dt = last ? Math.min((t-last)/1000, 0.033) : 0.016;
+  last = t;
+  if(angleTarget !== null) followAngle(dt);      // 方向柄阻尼：角度按限速平滑跟上鼠标
+  if(!paused && sim && !sim.done) stepSim(dt);
+  draw();
+  updateReadout();
+  syncRunUI();          // 自然停止（射出/转满一圈）后自动切到「重播」
+  requestAnimationFrame(loop);
+}
+
+function updateReadout(){
+  document.getElementById('roR').textContent = radiusPx().toFixed(0);
+  document.getElementById('roTurn').textContent = (sim ? (sim.turned/D2R).toFixed(0) : 0) + '°';
+  var labEl = document.getElementById('roPhiLab');
+  var phiTxt = '—';
+  if(scene && scene.angleMode === 'radial'){
+    var n = scene.normalAt(scene.entry.x, scene.entry.y);
+    var v = dirVector();
+    phiTxt = (Math.acos(clamp(n.x*v.x + n.y*v.y, -1, 1))/D2R).toFixed(0) + '°';
+    if(labEl) labEl.textContent = '与半径夹角 φ';
+  } else if(scene && scene.angleMode === 'boundary'){
+    phiTxt = boundaryAngleInfo().deg.toFixed(0) + '°';   // 入射角恒为 ≤90° 的锐角
+    if(labEl) labEl.textContent = '入射角 α';
+  } else {
+    if(labEl) labEl.textContent = '方向角';
+    phiTxt = thetaVal().toFixed(0) + '°';
+  }
+  document.getElementById('roPhi').textContent = phiTxt;
+  document.getElementById('vTxt').textContent = vNorm().toFixed(2) + ' r₀';
+  document.getElementById('angTxt').textContent = thetaVal().toFixed(0) + '°';
+  var warnEl = document.getElementById('warn');
+  if(warnEl){
+    var outward = scene && scene.angleMode !== 'free' &&
+                  thetaVal() > 180 && thetaVal() < 360 && onBoundary();
+    var wtxt = outward ? ' · ⚠ 速度指向场外，请把入射点移到场内' : '';
+    if(warnEl.textContent !== wtxt) warnEl.textContent = wtxt;
+  }
+}
+
+/* ======================= 尺寸 ======================= */
+function resize(){
+  var rect = cv.getBoundingClientRect();
+  var nW = Math.max(1, rect.width), nH = Math.max(1, rect.height);
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  /* 尺寸未变（ResizeObserver 首次回调 / 无关重排）时不重建，避免打断正在播放的动画 */
+  if(scene && Math.abs(nW-W) < 0.5 && Math.abs(nH-H) < 0.5 &&
+     cv.width === Math.round(nW*dpr) && cv.height === Math.round(nH*dpr)) return;
+  W = nW; H = nH;
+  S = Math.min(W,H);
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  rebuild(true);
+}
+
+/* ======================= 类型与重建 ======================= */
+function rebuild(keepEntry){
+  var old = scene ? { x:scene.entry.x, y:scene.entry.y, t:scene.type } : null;
+  scene = makeScene(curType);
+  if(keepEntry && old && old.t === curType){
+    scene.entry = scene.project(old.x, old.y);
+  } else {
+    scene.entry = { x:scene.entryDefault.x, y:scene.entryDefault.y };
+  }
+  restart();
+  if(instantMode) computeFullPath();
+  updateBadge();
+}
+
+function updateBadge(){
+  var t = TYPES.filter(function(o){return o.id===curType;})[0] || TYPES[0];
+  var extra = '';
+  if(editMode) extra = ' · 绘制中（点画布加顶点 / 拖顶点 / 双击删除）';
+  else if(scene.angleMode === 'radial') extra = ' · 图中 φ 为速度与半径连线夹角';
+  else if(scene.angleMode === 'boundary') extra = ' · 入射角按与边界的锐角标注（≤90°）';
+  var phys = ' · q'+(chargeSign>0?'+':'−')+' / B'+(bSign>0?'⊗':'⊙');
+  document.getElementById('badge').innerHTML = '<b>'+t.name+'</b>（'+t.short+'）'+phys+extra+'<span id="warn"></span>';
+  document.getElementById('typeName').textContent = t.name;
+  document.getElementById('angLab').textContent = '速度方向 θ（0–360°）';
+}
+
+/* 类型 chips */
+(function buildChips(){
+  var box = document.getElementById('chips');
+  TYPES.forEach(function(t, i){
+    var el = document.createElement('button');
+    el.className = 'chip' + (t.id===curType ? ' sel' : '');
+    el.setAttribute('data-id', t.id);
+    el.innerHTML = '<span class="dot"></span>' + t.name;
+    el.addEventListener('click', function(){
+      curType = t.id;
+      Array.prototype.forEach.call(box.children, function(c){ c.classList.remove('sel'); });
+      el.classList.add('sel');
+      paused = true;
+      if(t.id === 'custom'){        // 选中「自定义边界」即进入绘制模式
+        editMode = true; editDrag = -1;
+        rebuild(false); syncEditUI();
+      } else {
+        editMode = false; syncEditUI();
+        rebuild(false);
+      }
+      syncRunUI();
+    });
+    box.appendChild(el);
+  });
+})();
+
+/* ======================= 交互 ======================= */
+/* 任何参数/入射点改动：动画模式停回入射点；完整轨迹模式直接算出整条轨迹 */
+function pauseOnEdit(){
+  if(instantMode){ computeFullPath(); return; }
+  paused = true;
+  restart();
+  updateReadout();
+}
+
+/* 完整轨迹模式：一次性步进到停止，直接呈现从入射点到出射点的整条轨迹 */
+function computeFullPath(){
+  if(!scene) return;
+  paused = true;
+  restart();
+  var guard = 0;
+  while(sim && !sim.done && guard++ < 3000) stepSim(0.016);
+  updateReadout();
+  syncRunUI();
+}
+
+/* 电荷 / 磁场 / 显示模式相关 UI 文案统一刷新 */
+function updatePhysicsUI(){
+  var cb=document.getElementById('chargeBtn'),
+      bb=document.getElementById('bfieldBtn'),
+      mb=document.getElementById('modeBtn');
+  if(cb){ cb.textContent = chargeSign>0 ? '+ 正' : '− 负'; cb.classList.toggle('neg', chargeSign<0); }
+  if(bb){ bb.textContent = bSign>0 ? '⊗ 向里' : '⊙ 向外'; bb.classList.toggle('neg', bSign<0); }
+  if(mb){
+    var mt = instantMode ? '⏭ 完整' : '▶ 动画';
+    var mw = mb.querySelector('.sw-txt');
+    if(mw) mw.textContent = mt; else mb.textContent = mt;  // 开关式按钮：只改文字，不破坏轨道结构
+    mb.classList.toggle('on', !instantMode);        // 开 = 动画显示开启
+    mb.setAttribute('aria-checked', !instantMode ? 'true' : 'false');
+  }
+  var sub=document.getElementById('h1sub');
+  if(sub) sub.textContent = '洛伦兹力提供向心力 · r = mv/(qB) · '+
+    (chargeSign>0?'正电荷':'负电荷')+' · B '+(bSign>0?'垂直纸面向里 ⊗':'垂直纸面向外 ⊙');
+  updateBadge();
+}
+function evPos(e){
+  var r = cv.getBoundingClientRect();
+  return { x:e.clientX-r.left, y:e.clientY-r.top };
+}
+function capture(e){ try{ cv.setPointerCapture(e.pointerId); }catch(err){} }
+/* 角度阻尼：图上方向柄拖动时只记录「目标角」，由主循环按最大角速度平滑逼近。
+   这样鼠标快速扫过不会让 θ 瞬间跳变、也不会一下铺出一大片残影；滑杆本身仍是即时的。 */
+function wrapAngle360(d){ return ((d % 360) + 360) % 360; }
+function setAngleImmediate(th, following){
+  var v = wrapAngle360(Math.round(th));
+  if(Math.abs(parseFloat(angleSv.value) - v) < 0.5) return;
+  angleSv.value = v;
+  angleFollowDispatch = !!following;
+  angleSv.dispatchEvent(new Event('input'));
+  angleFollowDispatch = false;
+}
+function requestAngle(th){ angleTarget = wrapAngle360(th); }
+function followAngle(dt){
+  if(angleTarget === null) return;
+  var cur = thetaVal(), d = angleTarget - cur;
+  while(d > 180) d -= 360;
+  while(d < -180) d += 360;
+  var maxStep = Math.max(1.5, ANGLE_RATE * Math.min(dt, 0.033));
+  if(Math.abs(d) <= maxStep){ setAngleImmediate(angleTarget, true); angleTarget = null; return; }
+  setAngleImmediate(cur + (d > 0 ? maxStep : -maxStep), true);
+}
+/* 拖动方向柄 → 改写 θ 滑块（0–360° 整周）；immediate=点击时立即响应，拖动时走阻尼 */
+function applyDirFromPointer(px,py,immediate){
+  var E = scene.entry, dx = px-E.x, dy = py-E.y;
+  if(Math.hypot(dx,dy) < 8) return;
+  var th = Math.round(thetaFromDir(scene, E, dx, dy));
+  if(immediate){ angleTarget = null; setAngleImmediate(th, false); }
+  else requestAngle(th);
+}
+
+cv.addEventListener('pointerdown', function(e){
+  if(!scene) return;
+  var p = evPos(e);
+
+  /* 绘制边界：命中已有顶点 → 拖动；空白处 → 追加顶点 */
+  if(editMode){
+    var vs = customVertsPx(), hit = -1;
+    for(var i=0;i<vs.length;i++){
+      if(Math.hypot(p.x-vs[i].x, p.y-vs[i].y) <= 15){ hit = i; break; }
+    }
+    if(hit < 0){
+      customVerts.push({ x:clamp(p.x/W,0.01,0.99), y:clamp(p.y/H,0.01,0.99) });
+      hit = customVerts.length-1;
+    }
+    editDrag = hit; dragMode = 'editvert'; paused = true;
+    syncEditUI(); capture(e); cv.classList.add('dragging');
+    return;
+  }
+
+  var g = runBtnGeom(), H = dirHandlePos();
+  // 1) 点在启动按钮上：先记录，抬起时若没拖动才切换播放（点击/拖拽区分）
+  if(inRect(p.x, p.y, g, 4)){
+    dragMode = 'btn'; pressPt = p; capture(e); return;
+  }
+  // 2) 点在方向柄上：直接调速度方向
+  if(Math.hypot(p.x-H.x, p.y-H.y) <= 18){
+    dragMode = 'dir'; capture(e); cv.classList.add('dragging');
+    paused = true; applyDirFromPointer(p.x, p.y, true); return;
+  }
+  // 3) 其余任意位置：设入射点（贴近边界自动吸附），并可继续拖动
+  dragMode = 'entry';
+  scene.entry = chooseEntry(p.x, p.y);
+  pauseOnEdit();
+  capture(e); cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove', function(e){
+  if(!dragMode || !scene) return;
+  var p = evPos(e);
+  if(dragMode === 'editvert'){
+    if(editDrag >= 0) customVerts[editDrag] = { x:clamp(p.x/W,0.01,0.99), y:clamp(p.y/H,0.01,0.99) };
+    return;
+  }
+  if(dragMode === 'btn'){
+    if(Math.hypot(p.x-pressPt.x, p.y-pressPt.y) > 6){
+      dragMode = 'entry'; cv.classList.add('dragging');
+      scene.entry = chooseEntry(p.x, p.y); pauseOnEdit();
+    }
+    return;
+  }
+  if(dragMode === 'dir'){ paused = true; applyDirFromPointer(p.x, p.y); return; }
+  scene.entry = chooseEntry(p.x, p.y);
+  pauseOnEdit();
+});
+cv.addEventListener('pointerup', function(){
+  if(dragMode === 'editvert'){
+    editDrag = -1; dragMode = null; cv.classList.remove('dragging'); return;
+  }
+  if(dragMode === 'btn') toggleRun();
+  dragMode = null; pressPt = null; cv.classList.remove('dragging');
+});
+cv.addEventListener('pointercancel', function(){
+  dragMode = null; pressPt = null; editDrag = -1; cv.classList.remove('dragging');
+});
+/* 双击顶点删除（仅绘制模式） */
+cv.addEventListener('dblclick', function(e){
+  if(!editMode || !scene) return;
+  var p = evPos(e), vs = customVertsPx();
+  for(var i=0;i<vs.length;i++){
+    if(Math.hypot(p.x-vs[i].x, p.y-vs[i].y) <= 16){
+      customVerts.splice(i,1); editDrag = -1; syncEditUI();
+      return;
+    }
+  }
+});
+
+vSv.addEventListener('input', function(){
+  setGhostMode('radius');                       // 调半径 → 只显示放缩圆残影
+  extendVRange(parseFloat(vSv.value));
+  syncGhostUI();
+  pauseOnEdit();
+});
+angleSv.addEventListener('input', function(){
+  if(!angleFollowDispatch) angleTarget = null;  // 使用者直接拉滑杆 → 取消方向柄的阻尼跟随
+  setGhostMode('angle');                        // 调入射角 → 只显示角度残影
+  extendAngleRange(thetaVal());
+  syncGhostUI();
+  pauseOnEdit();
+});
+
+document.getElementById('pauseBtn').addEventListener('click', toggleRun);
+document.getElementById('replayBtn').addEventListener('click', function(){
+  if(instantMode){ computeFullPath(); return; }
+  restart(); paused = false; syncRunUI();
+});
+document.getElementById('resetBtn').addEventListener('click', function(){
+  curType = 'line';
+  Array.prototype.forEach.call(document.getElementById('chips').children, function(c){
+    c.classList.toggle('sel', c.getAttribute('data-id')==='line');
+  });
+  customVerts = DEFAULT_CUSTOM.map(function(p){ return {x:p.x, y:p.y}; });
+  editMode = false; editDrag = -1;
+  trailSv.value = 72;
+  vSv.value = 50; angleSv.value = 90; paused = true;
+  chargeSign = 1; bSign = 1; instantMode = false;
+  showGhosts = false;
+  ghostMode = null; angleRange = null; angleCont = null; vRange = null;
+  ghostCache = {}; ghostSig = ''; angleTarget = null;
+  scene = null; rebuild(false);
+  updatePhysicsUI(); updateToolUI(); syncEditUI(); syncRunUI(); syncGhostUI();
+});
+document.getElementById('clearBtn').addEventListener('click', function(){
+  // 清除全部轨迹：主运动轨迹回到入射点 + 所有残影（含已记录的范围与缓存）
+  // 不改变 showGhosts：残影显示开关保持使用者当前设置，只是暂时没有内容可显示
+  paused = true; restart();
+  ghostPaths = []; ghostMode = null; angleRange = null; angleCont = null; vRange = null;
+  ghostCache = {}; ghostSig = '';
+  syncGhostUI(); syncRunUI(); updateReadout();
+});
+document.getElementById('ghostBtn').addEventListener('click', function(){
+  showGhosts = !showGhosts;
+  // 开关切换即重置记录：丢弃此前所有历史；开启时以「当前入射方向」为唯一新起点，
+  // 保证只显示点击显示之后调节出的轨迹，开启前调过的轨迹一律不显示。
+  ghostPaths = []; ghostMode = null; angleRange = null; angleCont = null; vRange = null;
+  ghostCache = {}; ghostSig = '';
+  if(showGhosts){ setGhostMode('angle'); extendAngleRange(thetaVal()); }
+  syncGhostUI();
+});
+document.getElementById('chargeBtn').addEventListener('click', function(){
+  chargeSign *= -1; updatePhysicsUI(); pauseOnEdit();
+});
+document.getElementById('bfieldBtn').addEventListener('click', function(){
+  bSign *= -1; updatePhysicsUI(); pauseOnEdit();
+});
+document.getElementById('modeBtn').addEventListener('click', function(){
+  instantMode = !instantMode; updatePhysicsUI(); pauseOnEdit();
+});
+document.getElementById('fsBtn').addEventListener('click', function(){
+  var el = document.documentElement;
+  if(!document.fullscreenElement){ (el.requestFullscreen||el.webkitRequestFullscreen||function(){}).call(el); }
+  else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); }
+});
+
+/* ======================= 显示浓淡 ======================= */
+function updateToolUI(){
+  var tv = parseFloat(trailSv.value), tt = document.getElementById('trailTxt');
+  if(tt) tt.textContent = tv<20 ? '极淡' : (tv<50 ? '柔和' : (tv<80 ? '清晰' : '鲜明'));
+}
+trailSv.addEventListener('input', updateToolUI);   // 仅改显示浓淡，不重置仿真
+
+/* ======================= 自定义边界绘制 ======================= */
+function setChip(id){
+  curType = id;
+  Array.prototype.forEach.call(document.getElementById('chips').children, function(c){
+    c.classList.toggle('sel', c.getAttribute('data-id') === id);
+  });
+}
+function syncEditUI(){
+  var eb = document.getElementById('editBtn'), tip = document.getElementById('editTip');
+  if(eb){ eb.textContent = editMode ? '退出绘制' : '进入绘制'; eb.classList.toggle('on', editMode); }
+  if(tip){
+    tip.classList.toggle('show', editMode);
+    tip.innerHTML = editMode
+      ? '绘制边界：点击画布加顶点 · 拖动顶点调整 · 双击顶点删除 · 当前 '+customVerts.length+' 点 <b>（点「完成绘制」生效）</b>'
+      : '';
+  }
+  ['vertUndo','vertClear','editDone'].forEach(function(id){
+    var b = document.getElementById(id); if(b) b.disabled = !editMode;
+  });
+  var bar = document.getElementById('editBar');
+  if(bar) bar.style.display = (curType==='custom' || editMode) ? '' : 'none';
+}
+function setEditMode(on){
+  if(!on && customVerts.length < 3){ editMode = true; syncEditUI(); return; }
+  editMode = !!on;
+  ghostSig = '';
+  if(editMode){
+    setChip('custom'); curType = 'custom'; paused = true;
+    if(!scene || scene.type !== 'custom') rebuild(false);
+  } else {
+    rebuild(false); pauseOnEdit();
+  }
+  syncEditUI(); syncRunUI();
+}
+document.getElementById('editBtn').addEventListener('click', function(){ setEditMode(!editMode); });
+document.getElementById('vertUndo').addEventListener('click', function(){
+  if(editMode && customVerts.length){ customVerts.pop(); editDrag = -1; syncEditUI(); }
+});
+document.getElementById('vertClear').addEventListener('click', function(){
+  if(editMode){ customVerts = []; editDrag = -1; syncEditUI(); }
+});
+document.getElementById('editDone').addEventListener('click', function(){ setEditMode(false); });
+
+/* ======================= 启动 ======================= */
+if(window.ResizeObserver){
+  new ResizeObserver(function(){ resize(); }).observe(cv.parentElement);
+}
+window.addEventListener('resize', function(){ resize(); });
+resize();
+updatePhysicsUI();
+updateToolUI();
+syncEditUI();
+syncRunUI();
+syncGhostUI();
+requestAnimationFrame(loop);
+
+/* ======================= 自检 ======================= */
+window.__selfTest = function(){
+  var cases = [];
+  var __tgCont = angleCont, __tgShow = showGhosts;
+  // 1. 旋转工具：右向量逆时针 90° 应变向上
+  var u = rot({x:1,y:0}, 90);
+  cases.push({ name:'旋转方向', ok: Math.abs(u.x)<1e-9 && Math.abs(u.y+1)<1e-9,
+               expect:'(0,-1)', actual:'('+u.x.toFixed(3)+','+u.y.toFixed(3)+')' });
+  // 2. 水平单直线边界：θ=90° 时速度应竖直向上指向场区
+  var sc = makeScene('line');
+  var n = sc.normalAt(0,0);
+  var vv = rot(n, 90-90);
+  cases.push({ name:'θ=90°垂直入射(水平边界)', ok: Math.abs(vv.x)<1e-6 && Math.abs(vv.y+1)<1e-6,
+               expect:'(0,-1)', actual:'('+vv.x.toFixed(3)+','+vv.y.toFixed(3)+')' });
+  // 3. 水平单直线边界：上方有磁场、下方无磁场
+  cases.push({ name:'水平边界单侧场', ok: sc.inField(sc.cx,sc.yb-40) && !sc.inField(sc.cx,sc.yb+40),
+               expect:'上有下无', actual:(sc.inField(sc.cx,sc.yb-40)?'上有':'上无')+'/'+(sc.inField(sc.cx,sc.yb+40)?'下有':'下无') });
+  // 4. 圆边界：圆心在场内、外部无场
+  var sc2 = makeScene('circle');
+  cases.push({ name:'圆内场判定', ok: sc2.inField(sc2.cx,sc2.cy) && !sc2.inField(sc2.cx, sc2.cy - sc2.circle.R*1.3),
+               expect:'内真外假', actual:'ok' });
+  // 5. 环形：环带内为真、中心与远处为假
+  var sc3 = makeScene('ring');
+  var mid = (sc3.ring.r1+sc3.ring.r2)/2;
+  cases.push({ name:'环形场判定',
+               ok: sc3.inField(sc3.cx+mid, sc3.cy) && !sc3.inField(sc3.cx, sc3.cy) && !sc3.inField(sc3.cx+sc3.ring.r2*1.4, sc3.cy),
+               expect:'环带真', actual:'ok' });
+  // 6. 半径随速度单调
+  var oldV = vSv.value; vSv.value = 30; var r1 = radiusPx(); vSv.value = 90; var r2 = radiusPx(); vSv.value = oldV;
+  cases.push({ name:'r 随 v 单调增', ok: r2 > r1, expect:'r(90)>r(30)', actual:r1.toFixed(1)+'<'+r2.toFixed(1) });
+
+  // 7. 锐角边界：一条边必须水平，另一条边倾斜
+  var scA = makeScene('acute');
+  var flat = Math.abs(scA.dh.y) < 1e-9 && Math.abs(scA.dh.x-1) < 1e-9;
+  var tilted = Math.abs(scA.dt.y) > 0.2 && scA.dt.x > 0.2;
+  cases.push({ name:'锐角边界:水平+倾斜', ok: flat && tilted,
+               expect:'dh=(1,0) 且 dt 倾斜', actual:'dh=('+scA.dh.x.toFixed(2)+','+scA.dh.y.toFixed(2)+') dt=('+scA.dt.x.toFixed(2)+','+scA.dt.y.toFixed(2)+')' });
+  // 8. 锐角楔形：水平边上方在场内、下方在场外（法线指向上方）
+  var above = scA.inField(scA.V.x + scA.L*0.5, scA.V.y - 30);
+  var below = scA.inField(scA.V.x + scA.L*0.5, scA.V.y + 30);
+  cases.push({ name:'锐角楔形单侧场', ok: above && !below, expect:'上真下假',
+               actual:(above?'上真':'上假')+'/'+(below?'下有':'下无') });
+  // 9. 边界默认有磁场：边界线上的点判定为在场内
+  cases.push({ name:'边界上有磁场', ok: sc.inField(sc.cx, sc.yb) && sc2.inField(sc2.cx + sc2.circle.R, sc2.cy),
+               expect:'边界点在场内', actual:'ok' });
+
+  // 10. 射出磁场后立即停止（隔离模拟，不影响画面状态）
+  var saveSim = sim, saveScene = scene, saveType = curType;
+  scene = makeScene('line'); curType = 'line';
+  scene.entry = { x:scene.cx, y:scene.yb };
+  restart();
+  for(var st=0; st<800 && sim && !sim.done; st++) stepSim(0.016);
+  var stoppedAtEdge = sim && sim.out === true && sim.done === true &&
+                      Math.abs(sim.p.y - scene.yb) < 4;
+  var caseOut = { name:'出磁场即停', ok: !!stoppedAtEdge,
+                  expect:'out=true 且停在水平边界',
+                  actual: sim ? ('out='+sim.out+' done='+sim.done+' |y-yb|='+Math.abs(sim.p.y-scene.yb).toFixed(1)) : 'n/a' };
+  cases.push(caseOut);
+  sim = saveSim; scene = saveScene; curType = saveType;
+  syncRunUI();
+
+  // 11. 默认不自动播放（须点入射点处按钮才启动）
+  cases.push({ name:'默认不自动播放', ok: AUTO_PLAY === false,
+               expect:'AUTO_PLAY=false', actual:String(AUTO_PLAY) });
+  // 12. 半径最大可调到 3 r₀（v_max = 3×50）
+  var vmax = parseFloat(vSv.max), ratio = vmax/50;
+  cases.push({ name:'半径上限 3 倍', ok: Math.abs(ratio-3) < 1e-9,
+               expect:'v_max=150 → 3.00 r₀', actual:'v_max='+vmax+' → '+ratio.toFixed(2)+' r₀' });
+  // 13. 靠近边界自动吸附、场内远点保留、场外强制吸附到边界
+  var scL = makeScene('line');
+  var qNear = chooseEntry(scL.cx, scL.yb-10, scL);
+  var qFar  = chooseEntry(scL.cx, scL.yb-170, scL);
+  var qOut  = chooseEntry(scL.cx, scL.yb+120, scL);
+  var snapOk = Math.abs(qNear.y-scL.yb)<1 && Math.abs(qFar.y-(scL.yb-170))<1 && Math.abs(qOut.y-scL.yb)<1;
+  cases.push({ name:'靠近边界自动吸附', ok: snapOk, expect:'近/外→边界，远→原位',
+               actual:'near='+qNear.y.toFixed(0)+' far='+qFar.y.toFixed(0)+' out='+qOut.y.toFixed(0)+' yb='+scL.yb.toFixed(0) });
+  // 14. 图上拖方向 → 反算 θ 与滑块一致（覆盖 0–360° 整周）
+  var scD = makeScene('line'); scD.entry = { x:scD.cx, y:scD.yb };
+  var maxErr = 0;
+  [0,15,45,90,135,165,180,200,225,270,315,350].forEach(function(th){
+    var v = dirVectorFor(scD, th);
+    var back = thetaFromDir(scD, scD.entry, v.x, v.y);
+    var e = Math.abs(back - th); e = Math.min(e, 360-e);   // 整周周期差
+    maxErr = Math.max(maxErr, e);
+  });
+  cases.push({ name:'图上拖方向反算 θ（0–360°）', ok: maxErr < 0.6,
+               expect:'整周误差 < 0.6°', actual:'最大误差 '+maxErr.toFixed(3)+'°' });
+  // 15. 入射点旁启动按钮存在且不盖住粒子
+  var gB = runBtnGeom(), dB = Math.hypot(gB.cx-scene.entry.x, gB.cy-scene.entry.y);
+  var gH = dirHandlePos(), dH = Math.hypot(gH.x-scene.entry.x, gH.y-scene.entry.y);
+  var sep = Math.hypot(gB.cx-gH.x, gB.cy-gH.y);
+  cases.push({ name:'启动按钮与方向柄分离',
+               ok: dB>25 && dB<90 && dH>50 && sep>40 && typeof toggleRun==='function',
+               expect:'按钮/柄互不遮挡', actual:'按钮距 '+dB.toFixed(0)+' 柄距 '+dH.toFixed(0)+' 间距 '+sep.toFixed(0) });
+
+  // 16. 角度滑块范围 0–360°
+  cases.push({ name:'角度范围 0–360°',
+               ok: parseFloat(angleSv.min)===0 && parseFloat(angleSv.max)===360,
+               expect:'min=0 max=360', actual:'min='+angleSv.min+' max='+angleSv.max });
+  // 17. 每次修改后自动停回入射点（隔离模拟，不改变画面）
+  var qSim=sim, qScene=scene, qType=curType, qPaused=paused;
+  paused = false;
+  pauseOnEdit();
+  var editOk = (paused === true && runState()==='start' && sim.turned===0 && sim.path.length===1);
+  sim=qSim; scene=qScene; curType=qType; paused=qPaused;
+  syncRunUI();
+  cases.push({ name:'修改后自动待启动', ok: editOk,
+               expect:'paused=true / runState=start / 回到入射点',
+               actual: editOk ? 'ok' : 'fail' });
+
+  // 18. 自定义多边形磁场：中心∈场 / 远处∉场 / 边界点∈场 / 内法线向内 / 边界投影
+  var polyIds=['triangle','rect'], polyOk=true, polyDetail=[];
+  polyIds.forEach(function(id){
+    var ps=makeScene(id);
+    var cen  = ps.inField(ps.cx, ps.cy);
+    var far  = !ps.inField(ps.cx + ps.S*0.9, ps.cy);
+    var va=ps.poly[0], vb=ps.poly[1];
+    var q  = { x:(va.x+vb.x)/2, y:(va.y+vb.y)/2 };   // 边中点（避开顶点处法线不唯一）
+    var edge = ps.inField(q.x, q.y);
+    var n    = ps.normalAt(q.x, q.y);
+    var inward = ps.inField(q.x+n.x*6, q.y+n.y*6);
+    var pk   = ps.project(q.x-n.x*14, q.y-n.y*14);   // 边外侧点应吸附回该边
+    var projOk = ps.inField(pk.x, pk.y) && Math.hypot(pk.x-q.x, pk.y-q.y) < 20;
+    var ok = cen && far && edge && inward && projOk;
+    if(!ok) polyOk=false;
+    polyDetail.push(id+':'+(ok?'ok':'FAIL'));
+  });
+  cases.push({ name:'预置多边形磁场(2种)', ok:polyOk,
+               expect:'中心∈场/远处∉场/边界∈场/内法线向内',
+               actual:polyDetail.join(' ') });
+
+  // 19. q·B 决定偏转：单独反转 q 或 B → 轨迹翻转；同时反转 → 轨迹不变
+  function runProbe(q,b,steps){
+    var sq=chargeSign, sb=bSign, ss=sim, ssc=scene, st=curType, sp=paused;
+    chargeSign=q; bSign=b;
+    scene=makeScene('none'); curType='none';
+    scene.entry={x:scene.cx,y:scene.cy};
+    restart();
+    for(var i=0;i<steps;i++) stepSim(0.016);
+    var out={x:sim.p.x,y:sim.p.y};
+    chargeSign=sq; bSign=sb; sim=ss; scene=ssc; curType=st; paused=sp;
+    return out;
+  }
+  var pA=runProbe(1,1,30), pB=runProbe(-1,1,30),
+      pC=runProbe(1,-1,30), pD=runProbe(-1,-1,30);
+  var flip1 = Math.hypot(pA.x-pB.x,pA.y-pB.y) > 10;
+  var flip2 = Math.hypot(pA.x-pC.x,pA.y-pC.y) > 10;
+  var same1 = Math.hypot(pA.x-pD.x,pA.y-pD.y) < 0.5;
+  var same2 = Math.hypot(pB.x-pC.x,pB.y-pC.y) < 0.5;
+  syncRunUI();
+  cases.push({ name:'q·B 决定偏转方向', ok:flip1&&flip2&&same1&&same2,
+               expect:'单反转→镜像、双反转→不变',
+               actual:'flip='+flip1+'/'+flip2+' same='+same1+'/'+same2 });
+
+  // 20. 完整轨迹（无动画）模式：一次算完且处于停止态
+  var imSave=instantMode, s2=sim, sc2=scene, t2=curType, p2=paused;
+  instantMode = true;
+  scene=makeScene('line'); curType='line';
+  scene.entry={x:scene.cx, y:scene.yb};
+  computeFullPath();
+  var fullOk = sim.done===true && sim.out===true && sim.path.length>20 && paused===true;
+  var fullInfo = 'pts='+sim.path.length+' turn='+(sim.turned/D2R).toFixed(0)+'°';
+  sim=s2; scene=sc2; curType=t2; paused=p2; instantMode=imSave;
+  updateReadout(); syncRunUI();
+  cases.push({ name:'完整轨迹(无动画)', ok:fullOk,
+               expect:'done/out=true、整条轨迹、待启动', actual:fullInfo });
+
+  // 21. 三个物理/显示控件齐备且默认条件正确
+  var uiOk = !!document.getElementById('chargeBtn') &&
+             !!document.getElementById('bfieldBtn') &&
+             !!document.getElementById('modeBtn') &&
+             !!document.getElementById('h1sub');
+  cases.push({ name:'电荷/磁场/显示控件齐备', ok:uiOk,
+               expect:'chargeBtn/bfieldBtn/modeBtn/h1sub', actual:uiOk?'ok':'missing' });
+
+  // 22. 磁场符号随 B 方向切换
+  var bs0=bSign; bSign=1; var symIn=bSym(); bSign=-1; var symOut=bSym(); bSign=bs0;
+  cases.push({ name:'磁场符号随方向切换', ok:symIn==='⊗'&&symOut==='⊙',
+               expect:'⊗/⊙', actual:symIn+'/'+symOut });
+
+  // 23. 垂直双直线 / 六边形 / 五边形已删除；自定义边界保留；试题识别仍下线
+  var removed = !TYPES.some(function(t){ return ['perp','hexagon','pentagon'].indexOf(t.id)>=0; }) &&
+                !POLY.hexagon && !POLY.pentagon &&
+                !document.getElementById('toolBtn') &&
+                !document.getElementById('drawer') &&
+                !document.getElementById('qText') &&
+                typeof parseProblem === 'undefined' &&
+                typeof applyRecognized === 'undefined' &&
+                TYPES.some(function(t){ return t.id==='custom'; }) &&
+                typeof setEditMode === 'function' && typeof syncEditUI === 'function';
+  cases.push({ name:'垂直/六边形已删/自绘保留', ok:removed,
+               expect:'无 perp/hexagon/pentagon，custom 在，无试题解析', actual:removed?'ok':'fail' });
+
+  // 24. 直线类边界入射角恒为 ≤90° 锐角：θ>90° 时换算为与另一侧的夹角
+  var bSc = makeScene('line');
+  bSc.entry = { x:bSc.cx, y:bSc.cy };
+  var thSave = angleSv.value, angOk = true, angDetail = [];
+  [0,30,60,90,110,135,170,180,200,240,270,300,330,350].forEach(function(th){
+    angleSv.value = th;
+    var info = boundaryAngleInfo(bSc);
+    var m = ((th % 180) + 180) % 180;
+    var expect = Math.min(m, 180-m);
+    var refDeg = Math.acos(clamp(info.ref.x*info.v.x + info.ref.y*info.v.y, -1, 1))/D2R;
+    var refFlip = info.other
+      ? (Math.abs(info.ref.x+info.t1.x)<1e-9 && Math.abs(info.ref.y+info.t1.y)<1e-9)
+      : (Math.abs(info.ref.x-info.t1.x)<1e-9 && Math.abs(info.ref.y-info.t1.y)<1e-9);
+    var ok = info.deg <= 90.001 && Math.abs(info.deg-expect) < 0.6 &&
+             Math.abs(refDeg-info.deg) < 0.6 && refFlip;
+    if(!ok) angOk = false;
+    angDetail.push(th+'→'+info.deg.toFixed(0));
+  });
+  angleSv.value = thSave;
+  cases.push({ name:'直线入射角按锐角(≤90°)', ok:angOk,
+               expect:'θ>90° 显示与另一侧夹角', actual:angDetail.join(' ') });
+
+  // 25. 入射点移动 / 边界两侧切换不改变速度方向（含双直线左右两边）
+  var dirOk = true, dirDetail = [];
+  ['parallel','rect','triangle','circle','ring','custom','line'].forEach(function(id){
+    var ds = makeScene(id);
+    [0,37,90,179,270,359].forEach(function(deg){
+      var base = dirVectorFor(ds, deg);
+      var points = [{x:ds.cx,y:ds.cy}];
+      if(ds.poly) ds.poly.forEach(function(p){ points.push({x:(p.x+ds.cx)/2,y:(p.y+ds.cy)/2}); });
+      if(ds.type === 'parallel') points.push({x:ds.x1+0.1,y:ds.cy},{x:ds.x2-0.1,y:ds.cy});
+      if(ds.type === 'circle') points.push({x:ds.circle.x+ds.circle.R,y:ds.circle.y},{x:ds.circle.x-ds.circle.R,y:ds.circle.y});
+      if(ds.type === 'ring') points.push({x:ds.ring.x+ds.ring.r2,y:ds.ring.y},{x:ds.ring.x-ds.ring.r2,y:ds.ring.y});
+      points.forEach(function(pt){
+        ds.entry = pt;
+        var v = dirVectorFor(ds, deg), back = thetaFromDir(ds, pt, v.x, v.y);
+        var err = Math.abs(back-deg); err = Math.min(err,360-err);
+        if(Math.hypot(v.x-base.x,v.y-base.y)>1e-9 || err>1e-7){
+          dirOk = false;
+          dirDetail.push(id+':θ'+deg+'@'+Math.round(pt.x)+' 方向变化');
+        }
+      });
+    });
+  });
+  cases.push({ name:'移动入射点速度方向不变', ok:dirOk,
+               expect:'同一 θ 在任意入射点 / 双直线左右两侧均为同一绝对方向',
+               actual:dirOk ? 'parallel/rect/triangle/circle/ring/custom/line 全部一致'
+                            : dirDetail.slice(0,5).join(' ') });
+
+  // 26. 各类型角度模式保持正确分工
+  var modeOk = makeScene('circle').angleMode==='radial' &&
+               makeScene('ring').angleMode==='radial' &&
+               makeScene('rect').angleMode==='boundary' &&
+               makeScene('line').angleMode==='boundary' &&
+               makeScene('none').angleMode==='free';
+  cases.push({ name:'各类型角度模式', ok:modeOk,
+               expect:'circle/ring=radial, 直线/多边形=boundary, none=free', actual:modeOk?'ok':'fail' });
+
+  // 26. 面板读数第三项：直线边界显示「入射角 α」且 ≤90°
+  var labOk = !!document.getElementById('roPhiLab') &&
+              typeof boundaryAngleInfo === 'function';
+  cases.push({ name:'面板入射角读数', ok:labOk,
+               expect:'roPhiLab + boundaryAngleInfo', actual:labOk?'ok':'missing' });
+
+  // 27. 残影：固定 10° 间隔（不可选）、双模式（角度 / 放缩圆）、范围累积、轨迹带缓存
+  var familyOk = !document.getElementById('stepSv') &&
+                 GHOST_STEP_DEG === 10 && V_STEP === 5 &&
+                 typeof markStepDeg === 'undefined' && typeof GHOST_SIDES === 'undefined' &&
+                 typeof traceFullPath==='function' && typeof buildGhostFamily==='function' &&
+                 typeof drawGhostFamily==='function' && typeof ensureGhostFamily==='function' &&
+                 typeof ghostActivated === 'undefined' && typeof angleCont !== 'undefined' &&
+                 typeof setGhostMode==='function' && typeof extendAngleRange==='function' &&
+                 typeof extendVRange==='function' && typeof sampleRange==='function' &&
+                 typeof ghostPathFor==='function' && typeof syncGhostUI==='function' &&
+                 typeof drawAngleMarks === 'undefined' && typeof recomputeMarks === 'undefined' &&
+                 typeof drawGhosts === 'undefined' && typeof drawTrail === 'undefined' &&
+                 typeof GHOST_COLORS === 'undefined' && typeof hexA === 'undefined' &&
+                 parseFloat(trailSv.min)===0 && parseFloat(trailSv.max)===100;
+  cases.push({ name:'残影固定10°/双模式/范围累积', ok:familyOk,
+               expect:'无 stepSv、间隔常量=10、双模式与缓存函数齐备、频闪点已清',
+               actual:'step='+GHOST_STEP_DEG+'° Vstep='+V_STEP });
+
+  // 28. 所有轨迹 / 粒子绘制均无荧光且线条更细
+  var drawSrc = [drawPath, drawGhostFamily, drawParticle, drawDirHandle, drawRunButton, drawEditOverlay]
+                .map(function(f){ return f.toString(); }).join('\n');
+  var noGlow = drawSrc.indexOf('shadowBlur') < 0 && drawSrc.indexOf('shadowColor') < 0;
+  var thinLine = drawPath.toString().indexOf('1.5 + 0.5*lv') >= 0 &&
+                 drawGhostFamily.toString().indexOf('1.0 + 0.4*lv') >= 0;
+  cases.push({ name:'轨迹去荧光且更细', ok:noGlow && thinLine,
+               expect:'无 shadow* / 主线 1.5+0.5lv / 残影 1.0+0.4lv',
+               actual:'noGlow='+noGlow+' thin='+thinLine });
+
+  // 29. 全部磁场形状均可构建（含恢复的自定义边界，不含五边形）
+  var buildOk = true, built = [];
+  TYPES.forEach(function(t){
+    try{
+      var q = makeScene(t.id);
+      var ok = !!q.inField && !!q.drawBoundary && !!q.entryDefault;
+      if(!ok) buildOk = false;
+      built.push(t.id+':'+(ok?'ok':'FAIL'));
+    }catch(err){ buildOk = false; built.push(t.id+':ERR'); }
+  });
+  cases.push({ name:'全部磁场形状可构建', ok:buildOk,
+               expect:TYPES.length+' 种形状（含 custom，不含 perp/hexagon/pentagon）', actual:built.join(' ') });
+
+  // 30. 角度残影：只覆盖使用者调节过的范围，按 10° 铺满，且含当前入射方向
+  var mS = { scene:scene, cur:curType, show:showGhosts, mode:ghostMode,
+             aR:angleRange, vR:vRange, sig:ghostSig, paths:ghostPaths,
+             v:vSv.value, a:angleSv.value };
+  showGhosts = true; angleSv.value = 90; vSv.value = 50;
+  scene = makeScene('none'); curType = 'none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  ghostMode = 'angle'; angleRange = null; vRange = null;
+  [90, 80, 70, 60].forEach(function(d){ extendAngleRange(d); });   // 模拟从 90° 拖到 60°
+  angleSv.value = 70;
+  ghostSig = 'force'; ensureGhostFamily();
+  var degs = ghostPaths.map(function(g){ return g.deg; }).sort(function(p,q){ return p-q; });
+  var wantDegs = [60,70,80,90];
+  var famOk = degs.length === wantDegs.length &&
+              wantDegs.every(function(d,i){ return Math.abs(degs[i]-d)<1e-6; }) &&
+              ghostPaths.every(function(g){ return g.path.length > 20; });
+  var outsideOk = degs.every(function(d){ return d>=60 && d<=90; });
+  scene=mS.scene; curType=mS.cur; showGhosts=mS.show; ghostMode=mS.mode;
+  angleRange=mS.aR; vRange=mS.vR; ghostSig=mS.sig; ghostPaths=mS.paths;
+  vSv.value=mS.v; angleSv.value=mS.a;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'角度残影覆盖调节范围(10°)', ok:famOk && outsideOk,
+               expect:'60–90° 内每 10° 一条，含当前 70°，范围外不出现',
+               actual:'degs='+degs.join(',') });
+
+  // 31. 自定义边界几何：中心∈场 / 远处∉场 / 边界∈场 / 内法线向内
+  var cvSave = customVerts.map(function(p){ return {x:p.x, y:p.y}; });
+  customVerts = DEFAULT_CUSTOM.map(function(p){ return {x:p.x, y:p.y}; });
+  var csc = makeScene('custom');
+  var cva=csc.poly[0], cvb=csc.poly[1];
+  var cq={ x:(cva.x+cvb.x)/2, y:(cva.y+cvb.y)/2 };
+  var cn=csc.normalAt(cq.x,cq.y);
+  var cgeom = csc.inField(csc.center.x,csc.center.y) &&
+              !csc.inField(W*0.02,H*0.02) &&
+              csc.inField(cq.x,cq.y) &&
+              csc.inField(cq.x+cn.x*6,cq.y+cn.y*6) &&
+              csc.poly.length===4 &&
+              customVerts.every(function(p){ return p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1; });
+  customVerts = cvSave;
+  cases.push({ name:'自定义边界几何', ok:cgeom,
+               expect:'中心∈/远处∉/边界∈/法线向内/归一化', actual:cgeom?'ok':'fail' });
+
+  // 32. 绘制模式状态机：进入 / 加点 / 撤销 / 完成 + 工具条
+  var eS = { edit:editMode, verts:customVerts.map(function(p){return {x:p.x,y:p.y};}),
+             cur:curType, sc:scene, sim:sim, paused:paused, inst:instantMode, sm:showGhosts };
+  instantMode = false; showGhosts = true;
+  customVerts = DEFAULT_CUSTOM.map(function(p){ return {x:p.x, y:p.y}; });
+  setEditMode(true);
+  var enterOk = editMode===true && curType==='custom' &&
+                document.getElementById('editBtn').classList.contains('on') &&
+                document.getElementById('editTip').classList.contains('show') &&
+                document.getElementById('vertUndo').disabled===false &&
+                document.getElementById('editBar').style.display !== 'none';
+  var n0=customVerts.length;
+  customVerts.push({x:0.5,y:0.1}); var addOk=customVerts.length===n0+1;
+  customVerts.pop();               var undoOk=customVerts.length===n0;
+  setEditMode(false);
+  var exitOk = editMode===false && scene.type==='custom';
+  editMode=eS.edit; customVerts=eS.verts; curType=eS.cur;
+  scene=eS.sc; sim=eS.sim; paused=eS.paused; instantMode=eS.inst; showGhosts=eS.sm;
+  setChip(eS.cur); updateBadge(); updatePhysicsUI(); updateReadout(); syncEditUI(); syncRunUI();
+  cases.push({ name:'自定义边界绘制状态机', ok:enterOk&&addOk&&undoOk&&exitOk,
+               expect:'进入/加点/撤销/完成 + 工具条',
+               actual:'enter='+enterOk+' add='+addOk+' undo='+undoOk+' exit='+exitOk });
+
+  // 33. 单直线边界水平、双直线平行/矩形尺寸放大、形状顺序符合教学次序
+  var ln = makeScene('line');
+  var horiz = Math.abs(ln.normalAt().x) < 1e-9 && Math.abs(ln.normalAt().y+1) < 1e-9 &&
+              ln.inField(ln.cx, ln.yb-60) && !ln.inField(ln.cx, ln.yb+60) &&
+              Math.abs(ln.project(ln.cx+50, ln.yb+80).y - ln.yb) < 1;
+  var ybDown = ln.yb > ln.cy + 0.10*Math.min(W,H);   // 分界线下移 → 磁场区更大
+  var par = makeScene('parallel');
+  var parWide = (par.x2-par.x1) > 0.5*Math.min(W,H);
+  var rc = makeScene('rect');
+  var xs = rc.poly.map(function(p){ return p.x; }), ys = rc.poly.map(function(p){ return p.y; });
+  var rw = Math.max.apply(null, xs) - Math.min.apply(null, xs);
+  var rh = Math.max.apply(null, ys) - Math.min.apply(null, ys);
+  var rectBig = rw > 0.55*Math.min(W,H) && rh > 0.40*Math.min(W,H);
+  var wantOrder = ['none','line','parallel','rect','acute','triangle','circle','ring','custom'];
+  var orderOk = wantOrder.every(function(id,i){ return TYPES[i] && TYPES[i].id===id; }) &&
+                TYPES.length===wantOrder.length;
+  cases.push({ name:'水平边界下移/尺寸放大/形状顺序', ok:horiz && ybDown && parWide && rectBig && orderOk,
+               expect:'line 水平且下移、平行带宽>0.5S、矩形宽>0.55S 高>0.40S、9 种顺序',
+               actual:'horiz='+horiz+' yb='+ln.yb.toFixed(0)+'/cy='+ln.cy.toFixed(0)+
+                      ' par='+(par.x2-par.x1).toFixed(0)+
+                      ' rect='+rw.toFixed(0)+'x'+rh.toFixed(0)+' order='+orderOk });
+
+  // 34. 残影只在调节后出现；调角度 / 调半径两种模式互斥，且各自只显示调节范围
+  var gS = { show:showGhosts, mode:ghostMode, aR:angleRange, vR:vRange,
+             sig:ghostSig, paths:ghostPaths, cache:ghostCache, sim:sim, paused:paused,
+             sc:scene, cur:curType, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType = 'none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value = 50; angleSv.value = 90;
+  showGhosts = true; ghostMode = null; angleRange = null; vRange = null;
+  ghostCache = {}; ghostSig = ''; syncGhostUI(); ensureGhostFamily();
+  var idleOk = ghostPaths.length === 0 && ghostMode === null &&
+               document.getElementById('ghostBtn').disabled === false;
+  angleSv.value = 90; angleSv.dispatchEvent(new Event('input'));
+  angleSv.value = 70; angleSv.dispatchEvent(new Event('input'));
+  ghostSig = 'force'; ensureGhostFamily();
+  var angOk = ghostMode==='angle' && ghostPaths.length>0 &&
+              ghostPaths.every(function(g){ return g.deg>=70-1e-6 && g.deg<=90+1e-6; }) &&
+              ghostPaths.some(function(g){ return Math.abs(g.deg-70)<1e-6; }) &&
+              document.getElementById('ghostBtn').disabled===false;
+  var angPaths = ghostPaths.slice();
+  vSv.value = 80; vSv.dispatchEvent(new Event('input'));
+  ghostSig = 'force'; ensureGhostFamily();
+  var radOk = ghostMode==='radius' && angPaths.length>0 && ghostPaths.length>0 &&
+              ghostPaths.every(function(g){ return typeof g.deg === 'undefined' && typeof g.v === 'number'; }) &&
+              ghostPaths.every(function(g){ return g.v>=50-1e-6 && g.v<=80+1e-6; }) &&
+              ghostPaths.some(function(g){ return Math.abs(g.v-80)<1e-6; });
+  var dgSrc = drawGhostFamily.toString();
+  var noAngleLabel = dgSrc.indexOf('label(') < 0 && dgSrc.indexOf('.deg') < 0 &&
+                     dgSrc.indexOf('°') < 0;
+  scene=gS.sc; curType=gS.cur; vSv.value=gS.v; angleSv.value=gS.a;
+  showGhosts=gS.show; ghostMode=gS.mode; angleRange=gS.aR; vRange=gS.vR;
+  ghostCache=gS.cache; ghostSig=gS.sig; ghostPaths=gS.paths;
+  sim=gS.sim; paused=gS.paused;
+  updateToolUI(); updateReadout(); syncGhostUI();
+  cases.push({ name:'残影调参数才出现/双模式互斥/只显示调节范围', ok:idleOk&&angOk&&radOk&&noAngleLabel,
+               expect:'初始 0 条且按钮始终可点 / 调角度出角度残影 / 调半径切放缩圆且角度残影消失 / 不标角度',
+               actual:'idle='+idleOk+' ang='+angOk+' rad='+radOk+' noLabel='+noAngleLabel });
+
+  // 35. 放缩圆残影：同一入射方向、不同半径 → 轨迹形状确实不同
+  var rS = { scene:scene, cur:curType, show:showGhosts, mode:ghostMode,
+             aR:angleRange, vR:vRange, sig:ghostSig, paths:ghostPaths,
+             cache:ghostCache, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType = 'none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  angleSv.value = 90; vSv.value = 50;
+  showGhosts = true; ghostMode = 'radius'; angleRange = null;
+  vRange = null; extendVRange(40); extendVRange(50); extendVRange(60);
+  ghostCache = {}; ghostSig = 'force'; ensureGhostFamily();
+  var nPaths = ghostPaths.length;
+  var radiiOk = nPaths >= 3 && ghostPaths.every(function(g){ return g.path.length > 20; });
+  var spread = ghostPaths.map(function(g){
+    var m = 0;
+    for(var i=0;i<g.path.length;i++){
+      var d = Math.hypot(g.path[i].x-scene.entry.x, g.path[i].y-scene.entry.y);
+      if(d>m) m=d;
+    }
+    return m;
+  });
+  var span = Math.max.apply(null, spread) - Math.min.apply(null, spread);
+  var distinct = spread.length > 1 && span > 1;
+  scene=rS.scene; curType=rS.cur; showGhosts=rS.show; ghostMode=rS.mode;
+  angleRange=rS.aR; vRange=rS.vR; ghostCache=rS.cache;
+  ghostSig=rS.sig; ghostPaths=rS.paths; vSv.value=rS.v; angleSv.value=rS.a;
+  updateToolUI(); updateReadout(); syncGhostUI();
+  cases.push({ name:'放缩圆残影为不同半径轨迹', ok:radiiOk && distinct,
+               expect:'同一入射方向、多个 v → 多条不同曲率的完整轨迹',
+               actual:'paths='+nPaths+' spread='+span.toFixed(1) });
+
+  // 36. 粒子转满完整一周（360°）即停止，不再继续运动（含场内闭合轨迹）
+  var wS = { sim:sim, scene:scene, cur:curType, paused:paused,
+             v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType = 'none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value = 50; angleSv.value = 90;
+  restart();
+  var g36 = 0; while(!sim.done && g36++ < 4000) stepSim(0.016);
+  var freeTurn = sim.turned/D2R;
+  var noneOk = sim.done===true && freeTurn >= 359 && freeTurn <= 375;
+  scene = makeScene('circle'); curType = 'circle';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value = 20; restart();
+  g36 = 0; while(!sim.done && g36++ < 4000) stepSim(0.016);
+  var circleTurn = sim.turned/D2R;
+  var circleOk = sim.done===true && sim.out===false && circleTurn >= 359 && circleTurn <= 375;
+  sim=wS.sim; scene=wS.scene; curType=wS.cur; paused=wS.paused;
+  vSv.value=wS.v; angleSv.value=wS.a;
+  updateReadout(); syncRunUI();
+  cases.push({ name:'转满完整一周即停', ok:noneOk && circleOk,
+               expect:'无边界与场内闭合轨迹都在 360° 左右停止（不再转第二圈）',
+               actual:'none='+freeTurn.toFixed(0)+'° circle='+circleTurn.toFixed(0)+'°' });
+
+  // 37. 残影显示开关：始终可点；关闭清空；再开是「干净新起点」，不恢复之前调过的残影
+  var bS = { show:showGhosts, mode:ghostMode, aR:angleRange, aC:angleCont, vR:vRange,
+             sig:ghostSig, paths:ghostPaths, cache:ghostCache, sim:sim, paused:paused,
+             sc:scene, cur:curType, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType = 'none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value = 50; angleSv.value = 90;
+  showGhosts = true; ghostMode = null; angleRange = null; angleCont = null; vRange = null;
+  ghostCache = {}; ghostSig = ''; syncGhostUI();
+  var gbtn = document.getElementById('ghostBtn');
+  var alwaysClickable = gbtn.disabled === false && gbtn.classList.contains('on') &&
+                        gbtn.getAttribute('aria-checked')==='true';
+  angleSv.value = 90; angleSv.dispatchEvent(new Event('input'));
+  angleSv.value = 70; angleSv.dispatchEvent(new Event('input'));
+  ghostSig = 'force'; ensureGhostFamily();
+  var nBefore = ghostPaths.length;
+  gbtn.click();                                     // 隐藏
+  var hidden = showGhosts===false && !gbtn.classList.contains('on') &&
+               gbtn.getAttribute('aria-checked')==='false' &&
+               gbtn.textContent.indexOf('显示') >= 0;
+  ghostSig='force'; ensureGhostFamily();
+  var nHidden = ghostPaths.length;
+  gbtn.click();                                     // 再开：丢弃旧残影，只以当前方向为新起点
+  ghostSig='force'; ensureGhostFamily();
+  var freshStart = showGhosts===true && gbtn.textContent.indexOf('隐藏') >= 0 &&
+                   gbtn.getAttribute('aria-checked')==='true' &&
+                   ghostPaths.length >= 1 && ghostPaths.length < nBefore &&
+                   ghostPaths.every(function(g){ return Math.abs(g.deg-70)<1e-6; });
+  gbtn.click();
+  angleSv.value = 60; angleSv.dispatchEvent(new Event('input'));
+  var staysOff = showGhosts === false;
+  var switchOk = alwaysClickable && nBefore>1 && hidden && nHidden===0 && freshStart && staysOff;
+  scene=bS.sc; curType=bS.cur; vSv.value=bS.v; angleSv.value=bS.a;
+  showGhosts=bS.show; ghostMode=bS.mode; angleRange=bS.aR; angleCont=bS.aC; vRange=bS.vR;
+  ghostCache=bS.cache; ghostSig=bS.sig; ghostPaths=bS.paths;
+  sim=bS.sim; paused=bS.paused;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'残影显示开关可随时开/关/再开为干净起点', ok:switchOk,
+               expect:'按钮始终可点；关闭清空且调角度不弹回；再开丢弃旧残影，只含当前方向',
+               actual:'before='+nBefore+' hidden='+nHidden+' fresh='+freshStart+' staysOff='+staysOff });
+
+  // 38. 「清全部轨迹」：主轨迹回到入射点，且清除全部残影与已记录范围
+  var cS = { show:showGhosts, mode:ghostMode, aR:angleRange, vR:vRange,
+             sig:ghostSig, paths:ghostPaths, cache:ghostCache, sim:sim, paused:paused,
+             sc:scene, cur:curType, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType='none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value=50; angleSv.value=90;
+  showGhosts=true; ghostMode=null; angleRange=null; vRange=null;
+  ghostCache={}; ghostSig=''; syncGhostUI();
+  angleSv.value=90; angleSv.dispatchEvent(new Event('input'));
+  angleSv.value=60; angleSv.dispatchEvent(new Event('input'));
+  ghostSig='force'; ensureGhostFamily();
+  var hadGhosts = ghostPaths.length>0 && ghostMode==='angle' && angleRange!==null;
+  paused=false; restart();
+  for(var c38=0; c38<40 && !sim.done; c38++) stepSim(0.016);
+  var hadMain = sim.path.length>1;
+  document.getElementById('clearBtn').click();
+  var clearOk = hadMain && hadGhosts && sim.path.length===1 &&
+                ghostPaths.length===0 && ghostMode===null &&
+                angleRange===null && vRange===null && paused===true &&
+                showGhosts===true &&                       // 需求1：清全部不默认关闭残影显示
+                document.getElementById('ghostBtn').classList.contains('on');
+  scene=cS.sc; curType=cS.cur; vSv.value=cS.v; angleSv.value=cS.a;
+  showGhosts=cS.show; ghostMode=cS.mode; angleRange=cS.aR; vRange=cS.vR;
+  ghostCache=cS.cache; ghostSig=cS.sig; ghostPaths=cS.paths;
+  sim=cS.sim; paused=cS.paused;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'清全部轨迹(含残影/范围)且不关开关', ok:clearOk,
+               expect:'主轨迹回到入射点；残影族/模式/范围/缓存清空；残影显示开关保持开启',
+               actual:'hadMain='+hadMain+' hadGhosts='+hadGhosts+' keepOn='+showGhosts+' clear='+clearOk });
+
+  // 39. 方向柄阻尼：目标角按最大角速度平滑逼近，鼠标快扫不会一次跳一大片
+  var fS = { a:angleSv.value, target:angleTarget, show:showGhosts, mode:ghostMode,
+             aR:angleRange, vR:vRange, sig:ghostSig, paths:ghostPaths, cache:ghostCache,
+             sim:sim, paused:paused, sc:scene, cur:curType, v:vSv.value };
+  angleTarget = null; angleSv.value = 90;
+  requestAngle(10);
+  var f0 = thetaVal();
+  followAngle(0.016);
+  var f1 = thetaVal();
+  var damped = angleTarget !== null && f1 < f0 && (f0-f1) <= ANGLE_RATE*0.016 + 1.6;
+  var n39 = 0; while(angleTarget !== null && n39++ < 400) followAngle(0.016);
+  var finalDeg = thetaVal();
+  var arrived = angleTarget === null && Math.abs(finalDeg-10) < 1;
+  var funcsOk = typeof requestAngle==='function' && typeof followAngle==='function' &&
+                typeof setAngleImmediate==='function' && typeof wrapAngle360==='function' &&
+                ANGLE_RATE > 0;
+  angleSv.value=fS.a; angleTarget=fS.target;
+  showGhosts=fS.show; ghostMode=fS.mode; angleRange=fS.aR; vRange=fS.vR;
+  ghostCache=fS.cache; ghostSig=fS.sig; ghostPaths=fS.paths;
+  sim=fS.sim; paused=fS.paused; scene=fS.sc; curType=fS.cur; vSv.value=fS.v;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'角度调整带阻尼限速', ok:damped && arrived && funcsOk,
+               expect:'一帧最多推进 ANGLE_RATE×dt 度，最终平滑到达目标角',
+               actual:'90°→'+f1.toFixed(1)+'° 共'+n39+'帧 → '+finalDeg.toFixed(0)+'°' });
+
+  // 40. 默认不显示：显示关闭期间调节参数既不显示、也不暗中记录（之前的轨迹不用显示）
+  var dS = { show:showGhosts, mode:ghostMode, aR:angleRange, aC:angleCont,
+             vR:vRange, sig:ghostSig, paths:ghostPaths, cache:ghostCache,
+             sim:sim, paused:paused, sc:scene, cur:curType, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType='none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  showGhosts = false; ghostMode = null;
+  angleRange = null; angleCont = null; vRange = null; ghostCache = {}; ghostSig = '';
+  syncGhostUI(); ensureGhostFamily();
+  var gb40 = document.getElementById('ghostBtn');
+  var defaultOff = showGhosts===false && !gb40.classList.contains('on') &&
+                   gb40.getAttribute('aria-checked')==='false' &&
+                   gb40.textContent==='显示残影' && ghostPaths.length===0;
+  angleSv.value = 90; angleSv.dispatchEvent(new Event('input'));
+  angleSv.value = 70; angleSv.dispatchEvent(new Event('input'));
+  ghostSig='force'; ensureGhostFamily();
+  // 关键：关闭期间调过角度，既无残影，也不留下任何范围记录
+  var noHiddenRecord = showGhosts===false && !gb40.classList.contains('on') &&
+                       gb40.textContent==='显示残影' && ghostPaths.length===0 &&
+                       ghostMode===null && angleRange===null && angleCont===null;
+  gb40.click();                                     // 手动开启 → 以当前方向为唯一新起点
+  ghostSig='force'; ensureGhostFamily();
+  var manualOn = showGhosts===true && gb40.textContent==='隐藏残影' &&
+                 gb40.getAttribute('aria-checked')==='true' &&
+                 ghostPaths.length>=1 && angleRange!==null &&
+                 Math.abs(angleRange.max-angleRange.min) < 1e-6;
+  gb40.click();                                     // 手动关闭
+  angleSv.value = 60; angleSv.dispatchEvent(new Event('input'));
+  var noBounce = showGhosts===false;
+  scene=dS.sc; curType=dS.cur; vSv.value=dS.v; angleSv.value=dS.a;
+  showGhosts=dS.show; ghostMode=dS.mode;
+  angleRange=dS.aR; angleCont=dS.aC; vRange=dS.vR; ghostCache=dS.cache;
+  ghostSig=dS.sig; ghostPaths=dS.paths; sim=dS.sim; paused=dS.paused;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'默认不显示/关闭不记录/点开才显示新轨迹', ok:defaultOff&&noHiddenRecord&&manualOn&&noBounce,
+               expect:'初始关且无残影 / 关闭期间调角度不记录不显示 / 点开以当前方向为起点 / 关闭后调角度不弹回',
+               actual:'off='+defaultOff+' noRecord='+noHiddenRecord+' manual='+manualOn+' noBounce='+noBounce });
+
+  // 41. 运动时间：t = 转过角度 / ω，停止后在出射点 / 终点附近标注
+  var tS = { sim:sim, scene:scene, cur:curType, paused:paused,
+             v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType='none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value=50; angleSv.value=90; restart();
+  var g41=0; while(!sim.done && g41++<4000) stepSim(0.016);
+  var tFull = motionTimeSec();
+  var fullTimeOk = sim.done===true && Math.abs(tFull - Math.PI) < 0.05;
+  scene = makeScene('line'); curType='line';
+  scene.entry = { x:scene.cx, y:scene.yb };
+  restart(); g41=0; while(!sim.done && g41++<4000) stepSim(0.016);
+  var tOut = motionTimeSec();
+  var outTimeOk = sim.out===true && sim.done===true &&
+                  Math.abs(tOut - sim.turned/OMEGA) < 1e-9 && tOut > 0 && tOut < Math.PI;
+  var drawHasTime = draw.toString().indexOf('drawMotionTime()') >= 0 &&
+                    typeof drawMotionTime==='function' && typeof motionTimeSec==='function';
+  sim=tS.sim; scene=tS.scene; curType=tS.cur; paused=tS.paused;
+  vSv.value=tS.v; angleSv.value=tS.a;
+  updateReadout(); syncRunUI();
+  cases.push({ name:'出射点附近显示运动时间', ok:fullTimeOk && outTimeOk && drawHasTime,
+               expect:'t=转过角度/ω；转满一周 t≈π s；出场例 t<π s；draw() 调用标注',
+               actual:'full='+tFull.toFixed(2)+'s out='+tOut.toFixed(2)+'s draw='+drawHasTime });
+
+  // 42. 角度残影跨 0°/360° 用「展开角」记录：顺时针从 30° 转到 340° 只覆盖约 50°，不铺满整圈
+  var wS = { show:showGhosts, mode:ghostMode, aR:angleRange, aC:angleCont, vR:vRange,
+             sig:ghostSig, paths:ghostPaths, cache:ghostCache, sc:scene, cur:curType,
+             v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType='none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value=50; angleSv.value=30;
+  showGhosts=true; ghostMode='angle'; angleRange=null; angleCont=null; vRange=null;
+  ghostCache={}; ghostSig='';
+  // 模拟方向柄顺时针旋转：30→20→10→0→350→340（每次 -10°，越过 0° 回绕）
+  [30,20,10,0,350,340].forEach(function(d){ extendAngleRange(d); });
+  ghostSig='force'; ensureGhostFamily();
+  var wSpan = angleRange.max - angleRange.min;      // 展开后应约 50°，不是 340°
+  var wDegs = ghostPaths.map(function(g){ return g.deg; }).sort(function(p,q){ return p-q; });
+  var spanOk = wSpan <= 60;                          // 真正扫过的短弧段
+  var countOk = ghostPaths.length >= 4 && ghostPaths.length <= 8;   // 不炸成 30+ 条
+  var wrapOk = wDegs.some(function(d){ return d>=340; }) && wDegs.some(function(d){ return d<=30; });
+  scene=wS.sc; curType=wS.cur; vSv.value=wS.v; angleSv.value=wS.a;
+  showGhosts=wS.show; ghostMode=wS.mode; angleRange=wS.aR; angleCont=wS.aC; vRange=wS.vR;
+  ghostCache=wS.cache; ghostSig=wS.sig; ghostPaths=wS.paths;
+  updateToolUI(); updateReadout(); syncGhostUI();
+  cases.push({ name:'顺时针越过0°不炸开(展开角)', ok:spanOk&&countOk&&wrapOk,
+               expect:'跨 0° 展开跨度≈50°、残影 4–8 条、同时含 340°+ 与 ≤30° 方向',
+               actual:'span='+wSpan.toFixed(0)+'° paths='+ghostPaths.length+' degs='+wDegs.join(',') });
+
+  // 43. 「残影显示 / 动画显示」为开关式按钮：轨道滑块 + role=switch + aria 与文字同步
+  var swS = { show:showGhosts, inst:instantMode, sc:scene, cur:curType };
+  scene = makeScene('line'); curType = 'line';      // updatePhysicsUI → updateBadge 需要有效场景
+  var gb43 = document.getElementById('ghostBtn'), mb43 = document.getElementById('modeBtn');
+  var structOk = gb43.getAttribute('role')==='switch' && mb43.getAttribute('role')==='switch' &&
+                 !!gb43.querySelector('.sw-track .sw-knob') &&
+                 !!mb43.querySelector('.sw-track .sw-knob') &&
+                 !!gb43.querySelector('.sw-txt') && !!mb43.querySelector('.sw-txt');
+  showGhosts=false; syncGhostUI();
+  var swOff = gb43.getAttribute('aria-checked')==='false' && !gb43.classList.contains('on') &&
+              gb43.textContent==='显示残影';
+  showGhosts=true; syncGhostUI();
+  var swOn = gb43.getAttribute('aria-checked')==='true' && gb43.classList.contains('on') &&
+             gb43.textContent==='隐藏残影';
+  instantMode=false; updatePhysicsUI();
+  var animOn = mb43.getAttribute('aria-checked')==='true' && mb43.classList.contains('on') &&
+               mb43.textContent==='▶ 动画';
+  instantMode=true; updatePhysicsUI();
+  var fullOff = mb43.getAttribute('aria-checked')==='false' && !mb43.classList.contains('on') &&
+                mb43.textContent==='⏭ 完整';
+  instantMode=swS.inst; showGhosts=swS.show; scene=swS.sc; curType=swS.cur;
+  syncGhostUI(); updatePhysicsUI();
+  cases.push({ name:'残影/动画显示为开关式按钮', ok:structOk&&swOff&&swOn&&animOn&&fullOff,
+               expect:'两个按钮 role=switch + 轨道滑块；aria-checked/on/文字随状态同步',
+               actual:'struct='+structOk+' off='+swOff+' on='+swOn+' anim='+animOn+' full='+fullOff });
+
+  // 44. 只显示「点击显示残影之后」调节出的轨迹：点击前调过的一律不记录、不显示
+  var fS44 = { show:showGhosts, mode:ghostMode, aR:angleRange, aC:angleCont, vR:vRange,
+               sig:ghostSig, paths:ghostPaths, cache:ghostCache, sim:sim, paused:paused,
+               sc:scene, cur:curType, inst:instantMode, v:vSv.value, a:angleSv.value };
+  scene = makeScene('none'); curType='none';
+  scene.entry = { x:scene.cx, y:scene.cy };
+  vSv.value=50; instantMode=false;
+  showGhosts=false; ghostMode=null; angleRange=null; angleCont=null; vRange=null;
+  ghostCache={}; ghostSig=''; syncGhostUI();
+  // 显示关闭时先调一段 150°→120°：不应产生任何记录
+  [150,140,130,120].forEach(function(d){ angleSv.value=d; angleSv.dispatchEvent(new Event('input')); });
+  ghostSig='force'; ensureGhostFamily();
+  var preClean = showGhosts===false && ghostMode===null && angleRange===null &&
+                 ghostPaths.length===0;
+  // 点开显示：历史清空，以当前方向 120° 为唯一新起点
+  var gb44 = document.getElementById('ghostBtn'); gb44.click();
+  ghostSig='force'; ensureGhostFamily();
+  var seedOk = showGhosts===true && ghostMode==='angle' && ghostPaths.length>=1 &&
+               ghostPaths.every(function(g){ return Math.abs(g.deg-120)<1e-6; });
+  // 此后再调 110/100/90：只出现 90–120°，绝不冒出点击前调过的 150/140/130
+  [110,100,90].forEach(function(d){ angleSv.value=d; angleSv.dispatchEvent(new Event('input')); });
+  ghostSig='force'; ensureGhostFamily();
+  var d44 = ghostPaths.map(function(g){ return g.deg; }).sort(function(p,q){ return p-q; });
+  var onlyAfter = d44.length>=3 && d44.every(function(x){ return x>=90-1e-6 && x<=120+1e-6; }) &&
+                  d44.some(function(x){ return Math.abs(x-90)<1e-6; }) &&
+                  d44.every(function(x){ return x<130-1e-6; });
+  scene=fS44.sc; curType=fS44.cur; vSv.value=fS44.v; angleSv.value=fS44.a;
+  showGhosts=fS44.show; ghostMode=fS44.mode; angleRange=fS44.aR; angleCont=fS44.aC;
+  vRange=fS44.vR; ghostCache=fS44.cache; ghostSig=fS44.sig; ghostPaths=fS44.paths;
+  sim=fS44.sim; paused=fS44.paused; instantMode=fS44.inst;
+  updateToolUI(); updateReadout(); syncRunUI(); syncGhostUI();
+  cases.push({ name:'只显示点击显示后调出的轨迹', ok:preClean&&seedOk&&onlyAfter,
+               expect:'关闭期间调过的角度不记录不显示；点开以当前方向为起点；之后调节只含新范围',
+               actual:'preClean='+preClean+' seed='+seedOk+' degs='+d44.join(',') });
+
+  angleCont = __tgCont; showGhosts = __tgShow; syncGhostUI();
+  return { pass: cases.every(function(c){ return c.ok; }), cases: cases };
+};
+})();
+</script>
+<script src="embed-adapter.js"></script>
+</body>
+</html>
