@@ -74,6 +74,25 @@ window.PHYSICS_REGISTRY = {
       ac: '磁场',
       accent: '#60a5fa',
       thumb: 'magnetic-particle'
+    },
+    {
+      id: 'mechanical-wave',
+      title: '机械波 · 交互式探究',
+      subtitle: '波的形成传播 · 干涉 / 衍射 / 多普勒效应',
+      chapter: 'mechanics',
+      section: 'mech-wave',
+      file: 'sims/mechanical-wave.html',
+      tags: ['机械波', '波的干涉', '波的衍射', '多普勒效应'],
+      brief: '四页交互实验：拖动波长、频率与缝宽，观察波的形成与传播、干涉加强减弱、衍射展角与多普勒频移，配套实时读数与原理示意。',
+      points: [
+        '波传播的是振动形式与能量，介质质点只在平衡位置附近振动',
+        '干涉加强/减弱取决于波程差：Δr = kλ 加强，Δr = (k+½)λ 减弱',
+        '缝宽 d 接近波长 λ 时衍射最明显，展角 θ = asin(λ/d)',
+        '观察者与波源相对运动导致接收频率改变，即多普勒效应'
+      ],
+      ac: '机械波',
+      accent: '#5eead4',
+      thumb: 'mechanical-wave'
     }
   ]
 };

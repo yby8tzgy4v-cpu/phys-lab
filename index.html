@@ -241,21 +241,6 @@ body{
 .pitem .k{margin-left:auto; font-size:10px; color:#c3bdaf; font-family:var(--serif);}
 .panel .none{padding:34px; text-align:center; font-size:12.5px; color:#b3ada1;}
 
-/* ---- 关于面板 ---- */
-.about{width:min(720px,92vw); background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:0 40px 100px -30px rgba(28,36,48,.4); max-height:80vh; overflow-y:auto; animation:pop .26s cubic-bezier(.2,.8,.3,1) both;}
-.about-h{padding:30px 34px 22px; border-bottom:1px solid var(--line2); display:flex; align-items:flex-start; gap:16px;}
-.about-h .mark{width:40px;height:40px;border-radius:11px;background:linear-gradient(145deg,#245e8e,#153f63);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-weight:700;flex:0 0 auto;}
-.about-h h2{margin:0 0 5px; font-family:var(--serif); font-size:20px; font-weight:600; letter-spacing:1px;}
-.about-h p{margin:0; font-size:12px; color:var(--muted); letter-spacing:.8px;}
-.about-b{padding:24px 34px 30px;}
-.about-b h4{margin:22px 0 10px; font-size:12.5px; letter-spacing:1.6px; color:var(--gold); font-family:var(--serif); font-weight:600;}
-.about-b h4:first-child{margin-top:0;}
-.about-b p,.about-b li{font-size:13px; line-height:1.95; color:var(--ink2); margin:0 0 8px;}
-.about-b ol{padding-left:18px; margin:0;}
-.about-b code{font-family:ui-monospace,Menlo,monospace; font-size:11.5px; background:var(--paper2); padding:2px 6px; border-radius:4px; border:1px solid var(--line2); color:var(--accent);}
-.about-b .note{background:#fdfcf8; border:1px solid var(--line); border-left:3px solid var(--gold); border-radius:0 8px 8px 0; padding:12px 16px; font-size:12.5px; line-height:1.9; color:#6b7380; margin:12px 0;}
-.about-close{position:absolute; right:16px; top:16px;}
-
 /* ============ 仿真容器 ============ */
 .simwrap{position:fixed; top:64px; bottom:0; left:308px; right:0; display:flex; flex-direction:column; background:#0b1220; z-index:20; animation:fade .28s both;}
 .simwrap.closing{animation:swOut .24s ease both; pointer-events:none;}
@@ -313,7 +298,6 @@ body{
   <nav class="crumb" id="crumb"></nav>
   <div class="top-actions">
     <button class="icon-btn wide" id="searchBtn" title="搜索专题（Ctrl/⌘ + K）"><span>⌕</span><span>搜索</span></button>
-    <button class="icon-btn wide" id="aboutBtn" title="关于与扩展说明"><span>＋</span><span>新增专题</span></button>
   </div>
 </header>
 
@@ -328,8 +312,7 @@ body{
     <div id="tree"></div>
   </div>
   <div class="side-foot">
-    <b id="footStat">—</b> · 按章节组织<br>
-    新增专题请见顶部「新增专题」
+    <b id="footStat">—</b> · 按章节组织
   </div>
 </aside>
 <div class="scrim" id="scrim"></div>
@@ -345,32 +328,6 @@ body{
       <span class="esc">ESC</span>
     </div>
     <div class="res" id="panelRes"></div>
-  </div>
-</div>
-
-<div style="position:fixed;inset:0;z-index:80;background:rgba(251,250,247,.72);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:24px;" id="aboutOverlay">
-  <div class="about" style="position:relative;">
-    <button class="icon-btn about-close" id="aboutClose" aria-label="关闭">✕</button>
-    <div class="about-h">
-      <div class="mark">物</div>
-      <div>
-        <h2>高中物理仿真实验 · 使用与扩展说明</h2>
-        <p>一个网页收录全部物理仿真专题 · 按教材章节组织</p>
-      </div>
-    </div>
-    <div class="about-b">
-      <h4>怎么用</h4>
-      <p>左侧目录按「力学 / 电磁学 / 光学 / 原子物理 / 电学实验」五个分区、共二十个章节排列。有专题的章节后面带数字，点进去即可打开；空章节会提示「课件制作中」。顶部搜索框（或 ⌘/Ctrl + K）可按标题、考点关键词快速定位。</p>
-      <p>每个专题都是一份独立的仿真课件，全屏按钮只放大仿真区，左侧目录不受影响。链接带 <code>#/sim/&lt;专题 id&gt;</code> 时可直接分享到某个专题。</p>
-      <h4>怎么新增专题（两步）</h4>
-      <ol>
-        <li>把做好的仿真页放进 <code>sims/</code> 目录。单文件 HTML 即可，自带样式和脚本，不需要跟平台对接。</li>
-        <li>打开 <code>sims/registry.js</code>，在 <code>sims</code> 数组末尾追加一条记录，填好 <code>id / title / chapter / section / file / tags / brief</code> 等字段。</li>
-      </ol>
-      <div class="note">刷新页面后新专题自动出现在对应章节里。部署到静态托管（如 GitHub Pages、Cloudflare Pages）后，链接地址固定不变——你每次更新后重新部署，所有已分享的链接刷新即可看到最新版本。</div>
-      <h4>文件结构</h4>
-      <p><code>index.html</code> 平台入口与目录 · <code>sims/registry.js</code> 专题清单 · <code>sims/xxx.html</code> 各仿真课件</p>
-    </div>
   </div>
 </div>
 
@@ -731,6 +688,7 @@ function paintThumbs(){
     var W = r.width || 340, H = r.height || 168;
     if(kind === 'magnetic-particle') drawThumbParticle(c, W, H);
     else if(kind === 'board-critical') drawThumbBoard(c, W, H);
+    else if(kind === 'mechanical-wave') drawThumbWave(c, W, H);
     else { c.fillStyle = '#10161f'; c.fillRect(0,0,W,H); }
   });
 }
@@ -804,6 +762,52 @@ function drawThumbBoard(c, W, H){
   c.fillText('F₀', ax1 + 10, ay0 + 4);
 }
 
+function drawThumbWave(c, W, H){
+  // 深色底 + 由左向右扩散的同心波前 + 下方 y-x 正弦波形
+  var g = c.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,'#0c1a2d'); g.addColorStop(1,'#081221');
+  c.fillStyle = g; c.fillRect(0,0,W,H);
+  c.strokeStyle = 'rgba(94,234,212,.06)'; c.lineWidth = 1;
+  for(var x=0; x<W; x+=28){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,H); c.stroke(); }
+  for(var y=0; y<H; y+=28){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+
+  var sx = W*0.20, sy = H*0.44;
+  // 传播方向虚线
+  c.setLineDash([4,5]);
+  c.strokeStyle = 'rgba(148,197,255,.35)';
+  c.beginPath(); c.moveTo(sx, sy); c.lineTo(W*0.94, sy); c.stroke();
+  c.setLineDash([]);
+  // 同心波前：半径递增、亮度渐隐
+  var maxR = W*0.78;
+  for(var k=6; k>=1; k--){
+    var R = maxR*k/7;
+    var a = 0.10 + 0.44*(1-k/7);
+    c.beginPath(); c.arc(sx, sy, R, -Math.PI*0.48, Math.PI*0.48);
+    c.strokeStyle = 'rgba(94,234,212,' + a.toFixed(3) + ')';
+    c.lineWidth = (k === 1) ? 2.2 : 1.6; c.stroke();
+  }
+  // 波源亮点
+  c.beginPath(); c.arc(sx, sy, 5, 0, Math.PI*2);
+  c.fillStyle = '#5eead4'; c.shadowColor = '#5eead4'; c.shadowBlur = 14; c.fill(); c.shadowBlur = 0;
+
+  // 下方 y-x 波形
+  var by = H*0.84, amp = H*0.10, lam = W*0.30;
+  c.strokeStyle = 'rgba(148,163,184,.22)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(0, by); c.lineTo(W, by); c.stroke();
+  c.beginPath();
+  for(var px=0; px<=W; px+=2){
+    var py = by - amp*Math.sin(2*Math.PI*px/lam);
+    if(px === 0) c.moveTo(px, py); else c.lineTo(px, py);
+  }
+  c.strokeStyle = 'rgba(96,165,250,.9)'; c.lineWidth = 2; c.stroke();
+  // 介质质点
+  for(var q=0; q<=8; q++){
+    var qx = W*q/8, qy = by - amp*Math.sin(2*Math.PI*qx/lam);
+    c.beginPath(); c.arc(qx, qy, 2.4, 0, Math.PI*2);
+    c.fillStyle = 'rgba(233,242,255,.85)'; c.fill();
+  }
+}
+
 /* ---------- 顶栏 / 交互 ---------- */
 $('brand').addEventListener('click', function(e){ e.preventDefault(); location.hash = '#/'; });
 var sideSearch = $('sideSearch');
@@ -826,13 +830,10 @@ $('sideClr').addEventListener('click', function(){ sideSearch.value = ''; sideSe
 $('menuBtn').addEventListener('click', function(){ side.classList.toggle('open'); $('scrim').classList.toggle('show', side.classList.contains('open')); });
 $('scrim').addEventListener('click', function(){ side.classList.remove('open'); $('scrim').classList.remove('show'); });
 $('searchBtn').addEventListener('click', openPanel);
-$('aboutBtn').addEventListener('click', function(){ $('aboutOverlay').style.display = 'flex'; });
-$('aboutClose').addEventListener('click', function(){ $('aboutOverlay').style.display = 'none'; });
-$('aboutOverlay').addEventListener('click', function(e){ if(e.target === $('aboutOverlay')) $('aboutOverlay').style.display = 'none'; });
 
 document.addEventListener('keydown', function(e){
   if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'){ e.preventDefault(); openPanel(); return; }
-  if(e.key === 'Escape'){ closePanel(); $('aboutOverlay').style.display = 'none'; }
+  if(e.key === 'Escape'){ closePanel(); }
 });
 panelInput.addEventListener('keydown', function(e){
   if(e.key === 'Enter'){ var f = panelRes.querySelector('.pitem'); if(f) f.click(); }

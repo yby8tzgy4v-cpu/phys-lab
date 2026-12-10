@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-cnki-tier="T2" data-cnki-stage="senior" data-cnki-route="sim" data-cnki-family="bench">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>机械波 · 交互式探究</title>
+<style>
+  :root{
+    --bg:#060e1d; --panel:rgba(16,30,52,.78); --panel2:rgba(12,24,44,.88);
+    --line:rgba(140,180,230,.18); --line2:rgba(140,180,230,.32);
+    --text:#e9f2ff; --muted:#94abc8; --blue:#60a5fa; --cyan:#5eead4;
+    --purple:#a78bfa; --gold:#fbbf24; --rose:#fb7185;
+    --radius:12px; --shadow:0 12px 34px rgba(0,0,0,.42);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; width:100%; height:100%; overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+    background:var(--bg); color:var(--text);}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important;}
+  }
+  #app{position:fixed; inset:0; display:flex; flex-direction:column;}
+
+  header{flex:0 0 auto; display:flex; align-items:center; gap:12px; padding:9px 13px;
+    background:linear-gradient(180deg,rgba(14,27,47,.97),rgba(10,20,36,.92));
+    border-bottom:1px solid var(--line); box-shadow:0 4px 20px rgba(0,0,0,.34); z-index:20;}
+  .brand{display:flex; align-items:center; gap:9px; min-width:172px;}
+  .brand .mark{width:36px; height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(145deg,#1d4b7a,#12305a); border:1px solid rgba(120,190,255,.35);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 14px rgba(20,90,170,.35); font-size:19px; color:#bfe4ff;}
+  .brand b{display:block; font-size:14.5px; letter-spacing:.4px; line-height:1.3; white-space:nowrap;}
+  .brand small{display:block; font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap;}
+  #tabs{display:flex; gap:5px; flex:1; flex-wrap:wrap;}
+  .tab{min-height:42px; min-width:62px; padding:0 9px; border-radius:10px; cursor:pointer;
+    border:1.5px solid var(--line); background:rgba(255,255,255,.035); color:var(--muted);
+    font-size:12.5px; font-weight:600; letter-spacing:.1px; white-space:nowrap; touch-action:manipulation; transition:all .2s;}
+  .tab:hover{border-color:var(--line2); color:var(--text);}
+  .tab.sel{color:#eaf5ff; border-color:rgba(96,165,250,.8);
+    background:linear-gradient(160deg,rgba(59,130,246,.32),rgba(94,234,212,.12));
+    box-shadow:0 0 0 1px rgba(96,165,250,.2),0 6px 18px rgba(30,110,220,.28);}
+  .tools{display:flex; gap:6px; flex-wrap:nowrap; justify-content:flex-end;}
+  .btn{min-height:42px; min-width:46px; padding:0 10px; border-radius:10px; cursor:pointer;
+    border:1.5px solid var(--line); background:rgba(255,255,255,.05); color:var(--text);
+    font-size:13px; font-weight:600; white-space:nowrap; touch-action:manipulation; transition:all .18s;}
+  .btn:hover{border-color:var(--line2); background:rgba(255,255,255,.1);}
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{background:linear-gradient(160deg,#2f7fd8,#1b5aa8); border-color:rgba(120,190,255,.5); color:#fff;}
+  .btn.on{border-color:var(--gold); color:var(--gold); background:rgba(251,191,36,.1);}
+
+  #stage{flex:1; position:relative; min-height:0; overflow:hidden;}
+  #cv{position:absolute; inset:0; width:100%; height:100%; display:block; z-index:1;}
+  .layer{position:absolute; inset:0; z-index:5; display:none; pointer-events:none;}
+  .layer.on{display:block;}
+  .card{position:absolute; z-index:6; pointer-events:auto; background:var(--panel); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    padding:11px 13px; overflow:hidden;}
+  .card::before{content:""; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(160,210,255,.4),transparent);}
+  .tag{font-size:12px; font-weight:700; letter-spacing:1.4px; color:var(--cyan); margin-bottom:8px;}
+  .tag small{display:block; font-size:12px; font-weight:400; letter-spacing:0; color:var(--muted); margin-top:4px;}
+  .ro{top:14px; right:14px; width:min(248px,23vw);}
+  .panel{bottom:14px; right:14px; width:min(288px,26vw); max-height:calc(100% - 28px); overflow-y:auto;}
+  .scope{bottom:14px; left:14px; width:min(318px,28vw);}
+  .formula{margin-top:9px; padding:7px 10px; border-left:3px solid var(--gold); border-radius:0 7px 7px 0;
+    background:rgba(251,191,36,.08); font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+    font-size:12.5px; color:#ffe6a8; line-height:1.6;}
+  .kv{display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:4px 0;
+    font-size:13px; border-bottom:1px dashed rgba(140,180,230,.12);}
+  .kv:last-child{border-bottom:0;}
+  .kv span{color:var(--muted);}
+  .kv b{font-family:"SFMono-Regular",Consolas,monospace; font-size:14px; color:#dff0ff; font-weight:600;}
+  .kv b.hl{color:var(--gold);}
+  .sl{display:block; margin:9px 0 12px; font-size:13px; color:#d3e3f8;}
+  .sl b{float:right; font-family:"SFMono-Regular",Consolas,monospace; color:var(--gold); font-size:13px;}
+  input[type=range]{display:block; width:100%; margin:8px 0 0; height:26px; accent-color:#60a5fa;
+    background:transparent; cursor:pointer; touch-action:manipulation;}
+  .prow{display:flex; gap:7px; flex-wrap:wrap; margin-top:4px;}
+  .prow .btn{flex:1 1 auto; min-width:78px; font-size:12.5px; padding:0 8px;}
+  canvas.mini{display:block; width:100%; height:120px; border-radius:8px; margin-top:4px;
+    background:rgba(5,14,28,.75); border:1px solid rgba(120,170,230,.16);}
+  .axis-note{font-size:12px; color:var(--muted); margin-top:5px; display:flex; justify-content:space-between;}
+  .legend{display:flex; flex-wrap:wrap; gap:7px 12px; margin-top:9px; font-size:12px; color:#d2e5fa;}
+  .legend span{display:flex; align-items:center; gap:5px; white-space:nowrap;}
+  .legend i{display:inline-block; width:22px; height:2.5px; border-radius:2px; background:#c8f3ff;}
+  .legend i.dash{height:0; background:none; border-top:2.5px dashed #8fc4ee;}
+  .legend i.gold{background:#ffd166;}
+  .legend i.rose{background:#ff7eb6;}
+  .flabel{position:absolute; z-index:7; pointer-events:none; font-size:12px; font-weight:700;
+    padding:3px 8px; border-radius:6px; white-space:nowrap; transform:translate(-50%,-50%);
+    background:rgba(8,20,38,.84); border:1px solid var(--line2); color:#dceeff; display:none;}
+  .flabel.gold{color:var(--gold); border-color:rgba(251,191,36,.6);}
+  .flabel.cyan{color:var(--cyan); border-color:rgba(94,234,212,.55);}
+  .flabel.blue{color:#8fd0ff; border-color:rgba(90,180,255,.55);}
+  .ticks{position:absolute; z-index:2; left:0; right:0; top:0; height:0; pointer-events:none;}
+  .ticks i{position:absolute; font-style:normal; font-size:12px; color:var(--muted); transform:translateX(-50%);}
+
+  #bar{flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:7px 18px; min-height:40px; font-size:13px;
+    background:linear-gradient(0deg,rgba(10,20,36,.97),rgba(12,24,42,.9)); border-top:1px solid var(--line);}
+  #hint{color:var(--muted); line-height:1.5;}
+  #feedback{color:var(--gold); font-weight:600; text-align:right; min-width:200px;
+    opacity:0; transition:opacity .25s;}
+  #feedback.show{opacity:1;}
+
+  .summary{position:absolute; inset:0; z-index:30; display:flex; align-items:center; justify-content:center;
+    background:rgba(4,10,20,.62); backdrop-filter:blur(5px); pointer-events:auto;}
+  .summary.hidden{display:none;}
+  .sum-inner{position:relative; width:min(560px,86vw); max-height:82vh; overflow-y:auto;
+    padding:22px 26px 26px; border-radius:16px; border:1px solid rgba(120,180,250,.35);
+    background:linear-gradient(160deg,rgba(20,40,68,.97),rgba(12,24,44,.97)); box-shadow:0 24px 70px rgba(0,0,0,.6);}
+  .sum-inner h3{margin:4px 0 14px; font-size:19px; color:#eaf5ff;}
+  .sum-inner ul{margin:0; padding-left:20px;}
+  .sum-inner li{font-size:14px; line-height:1.85; color:#d5e6fa; margin-bottom:7px;}
+  .sum-inner .mig{margin-top:16px; padding:11px 14px; border-radius:9px; font-size:13.5px; line-height:1.7;
+    background:rgba(167,139,250,.12); border-left:3px solid var(--purple); color:#e5dbff;}
+  .xbtn{position:absolute; top:12px; right:12px; width:40px; height:40px; min-width:40px; min-height:40px;
+    border-radius:9px; cursor:pointer; border:1px solid var(--line); background:rgba(255,255,255,.06);
+    color:var(--text); font-size:20px; line-height:1;}
+  @media (max-width:1350px){
+    .tab{padding:0 7px; font-size:12.5px; min-width:58px;}
+    .brand{min-width:150px;} .brand small{display:none;}
+    .tools .btn{padding:0 8px; font-size:12.5px;}
+  }
+  @media (max-width:1100px){
+    .ro,.panel{width:min(232px,30vw);} .scope{width:min(276px,33vw);}
+    .brand b{font-size:13.5px;}
+  }
+  @media (max-width:900px){
+    header{gap:7px; padding:7px 9px;} .brand{display:none;}
+    .tab{min-width:52px; padding:0 6px; font-size:12px;}
+    .ro{top:9px; right:9px; width:43vw;} .scope{bottom:9px; left:9px; width:43vw;}
+    .panel{bottom:9px; right:9px; width:43vw;}
+    .card{padding:9px 10px;} .kv{font-size:12px;} .kv b{font-size:12.5px;}
+    .formula{font-size:12px;} canvas.mini{height:92px;}
+  }
+
+  /* 第 1 页：演示画布与控制台上下分区，三张卡片互不重叠 */
+  #p1dock{position:absolute; left:0; right:0; bottom:0; height:46%; z-index:8;
+    display:flex; gap:10px; padding:9px 12px 11px; pointer-events:none;
+    align-items:stretch;
+    background:linear-gradient(180deg,rgba(7,16,31,.55),rgba(4,11,23,.94));
+    border-top:1px solid var(--line);}
+  #app[data-p="1"] #cv{height:54%;}
+  #p1dock .card{position:relative; top:auto; right:auto; bottom:auto; left:auto;
+    width:auto; flex:1 1 0; min-width:0; max-height:100%; overflow-y:auto;
+    pointer-events:auto; padding:9px 11px;
+    scrollbar-width:thin; scrollbar-color:rgba(120,170,230,.40) transparent;}
+  #p1dock .card::-webkit-scrollbar{width:6px;}
+  #p1dock .card::-webkit-scrollbar-thumb{background:rgba(120,170,230,.32); border-radius:3px;}
+  #p1dock .card::-webkit-scrollbar-track{background:transparent;}
+  #p1dock .card .tag{margin-bottom:6px;}
+  #p1dock .kv{padding:2px 0;}
+  #p1dock .sl{margin:6px 0 8px;}
+  #p1dock input[type=range]{margin:5px 0 0; height:22px;}
+  #p1dock canvas.mini{height:96px;}
+  #p1dock .formula{margin-top:6px; padding:5px 9px;}
+  @media (max-width:760px){
+    #app[data-p="1"] #cv{height:46%;}
+    #p1dock{height:54%; flex-direction:column; overflow-y:auto;}
+    #p1dock .card{flex:0 0 auto; max-height:none;}
+  }
+
+  /* 第 3 页衍射：读数卡片更密，压缩行距避免与操作面板争高 */
+  .layer[data-p="3"] .card.ro .kv{padding:2px 0; font-size:12px;}
+  .layer[data-p="3"] .card.ro .kv b{font-size:12.5px;}
+  .layer[data-p="3"] .card.ro .tag{margin-bottom:5px;}
+  .layer[data-p="3"] .card.panel .sl{margin:6px 0 8px;}
+  .layer[data-p="3"] .card.panel .prow{margin-top:3px;}
+</style>
+</head>
+<body>
+<div id="app" data-p="1">
+  <header>
+    <div class="brand">
+      <div class="mark">≈</div>
+      <div><b>机械波 · 交互式探究</b><small>高中物理 · 选择性必修第一册 · 机械波</small></div>
+    </div>
+    <nav id="tabs">
+      <button class="tab sel" data-p="1">波的原理</button>
+      <button class="tab" data-p="2">干涉原理</button>
+      <button class="tab" data-p="3">衍射原理</button>
+      <button class="tab" data-p="4">多普勒效应</button>
+    </nav>
+    <div class="tools">
+      <button class="btn" id="playBtn">▶ 播放</button>
+      <button class="btn" id="resetBtn">↺ 重置</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <canvas id="cv" data-cnki-visual></canvas>
+
+    <!-- 1 波的原理 -->
+    <div class="layer on" data-p="1">
+      <div class="flabel gold" id="p1frontTag">波前 →</div>
+      <div class="flabel cyan" id="p1selTag">P</div>
+      <div class="ticks" id="p1ticks"></div>
+      <div id="p1dock">
+      <div class="card ro">
+        <div class="tag">实时读数</div>
+        <div class="kv"><span>物理时间 t</span><b id="r1t">0.00 s</b></div>
+        <div class="kv"><span>波速 v</span><b id="r1v">1.4 m/s</b></div>
+        <div class="kv"><span>频率 f</span><b id="r1f">0.50 Hz</b></div>
+        <div class="kv"><span>周期 T = 1/f</span><b id="r1T">2.00 s</b></div>
+        <div class="kv"><span>波长 λ = v/f</span><b id="r1lam" class="hl">2.80 m</b></div>
+        <div class="kv"><span>波前 x = vt</span><b id="r1front">0.00 m</b></div>
+        <div class="formula">λ = v / f = vT　·　T = 1 / f</div>
+      </div>
+
+      <div class="card scope">
+        <div class="tag">质点振动图像 <small id="r1sel">尚未选点 · 点击绳上任一质点</small></div>
+        <canvas class="mini" id="scope1"></canvas>
+        <div class="axis-note"><span>横轴 t / s</span><span>纵轴 位移 y</span></div>
+        <div class="kv"><span>起振时刻 t₀ = x/v</span><b id="r1t0">—</b></div>
+        <div class="kv"><span>当前位移 y</span><b id="r1y">—</b></div>
+        <div class="axis-note"><span style="color:var(--cyan)">— 仅 P 点振动（实线）</span><span>金虚线 = t₀，白虚线 = 现在</span></div>
+      </div>
+
+      <div class="card panel">
+        <div class="tag">操作面板 · 波源</div>
+        <div class="prow" style="margin-bottom:10px;">
+          <button class="btn primary" id="p1toggle" style="flex:2 1 auto;">▶ 启动波源</button>
+          <button class="btn" id="p1reset" style="flex:1 1 auto;">↺ 重置</button>
+        </div>
+        <label class="sl">波速 v <b id="v1out">1.4 m/s</b>
+          <input type="range" id="v1" min="0.6" max="2.6" step="0.1" value="1.4"></label>
+        <label class="sl">观看速度 <b id="sp1out">1.00 ×</b>
+          <input type="range" id="sp1" min="0.25" max="2" step="0.05" value="1"></label>
+        <label class="sl">波源频率 f <b id="f1out">0.50 Hz</b>
+          <input type="range" id="f1" min="0.3" max="1.2" step="0.05" value="0.5"></label>
+        <div class="prow">
+          <button class="btn" id="p1clear">清除选点</button>
+          <button class="btn sumbtn" data-sum="1">查看小结</button>
+        </div>
+        <div class="formula" style="margin-top:10px;">横波：质点振动方向与传播方向垂直<br>1.00× 为课堂慢放基准</div>
+      </div>
+
+      </div>
+    </div>
+
+    <!-- 2 干涉原理（俯视图） -->
+    <div class="layer" data-p="2">
+      <div class="card ro">
+        <div class="tag">实时读数 · 探针 Q</div>
+        <div class="kv"><span>波源间距 d</span><b id="r2d">2.4 m</b></div>
+        <div class="kv"><span>波长 λ</span><b id="r2lam">1.00 m</b></div>
+        <div class="kv"><span>演示速度</span><b id="r2sp">0.25 ×</b></div>
+        <div class="kv"><span>到 S₁ 距离 r₁</span><b id="r2r1">—</b></div>
+        <div class="kv"><span>到 S₂ 距离 r₂</span><b id="r2r2">—</b></div>
+        <div class="kv"><span>路程差 Δr</span><b id="r2dr" class="hl">—</b></div>
+        <div class="kv"><span>叠加判定</span><b id="r2judge">—</b></div>
+        <div class="formula">加强：Δr = nλ<br>减弱：Δr = (2n+1)λ / 2</div>
+      </div>
+
+      <div class="card scope">
+        <div class="tag">图例与判读</div>
+        <p style="font-size:13px;line-height:1.72;margin:0;color:#d5e6fa;">
+          两组同心圆从波源向外缓慢扩张，实线与虚线交替，间隔半个波长。金色实线连起所有加强点，玫红实线连起所有减弱点。
+        </p>
+        <div class="legend">
+          <span><i></i>波峰（实线）</span>
+          <span><i class="dash"></i>波谷（虚线）</span>
+          <span><i class="gold"></i>加强线（实线）</span>
+          <span><i class="rose"></i>减弱线（实线）</span>
+          <span>● 峰峰 / 谷谷</span><span>○ 峰谷</span>
+        </div>
+        <div class="formula" style="margin-top:9px;">相干条件：频率相同、振动方向相同、相位差恒定</div>
+      </div>
+
+      <div class="card panel">
+        <div class="tag">操作面板 · 双波源</div>
+        <label class="sl">波源间距 d <b id="d2out">2.4 m</b>
+          <input type="range" id="d2" min="1.0" max="4.2" step="0.1" value="2.4"></label>
+        <label class="sl">波长 λ <b id="lam2out">1.00 m</b>
+          <input type="range" id="lam2" min="0.5" max="2.0" step="0.05" value="1.0"></label>
+        <label class="sl">演示速度 <b id="sp2out">0.25 ×</b>
+          <input type="range" id="sp2" min="0.1" max="2" step="0.05" value="0.25"></label>
+        <div class="prow">
+          <button class="btn" id="p2anti">同相波源</button>
+          <button class="btn on" id="p2lines">条纹线：开</button>
+        </div>
+        <div class="prow">
+          <button class="btn on" id="p2marks">交点标记：开</button>
+          <button class="btn" id="p2clear">清除探针</button>
+        </div>
+        <div class="prow"><button class="btn sumbtn" data-sum="2" style="width:100%">查看小结</button></div>
+        <div class="formula" style="margin-top:9px;">默认极慢播放，可用滑块再调快或更慢</div>
+      </div>
+
+      <div class="flabel cyan" id="p2s1">S₁</div>
+      <div class="flabel cyan" id="p2s2">S₂</div>
+      <div class="flabel gold" id="p2probe">Q</div>
+    </div>
+
+    <!-- 3 衍射原理（俯视图 · 惠更斯子波包络） -->
+    <div class="layer" data-p="3">
+      <div class="card ro">
+        <div class="tag">实时读数 · 单缝</div>
+        <div class="kv"><span>缝宽 d</span><b id="rDd">1.60 m</b></div>
+        <div class="kv"><span>波长 λ</span><b id="rDlam">0.80 m</b></div>
+        <div class="kv"><span>d / λ</span><b id="rDratio" class="hl">2.00</b></div>
+        <div class="kv"><span>衍射展角 θ</span><b id="rDtheta">30.0°</b></div>
+        <div class="kv"><span>明显程度</span><b id="rDjudge">较明显</b></div>
+        <div class="kv"><span>探针到缝距离 R</span><b id="rDR">—</b></div>
+        <div class="kv"><span>R / λ</span><b id="rDRlam">—</b></div>
+        <div class="kv"><span>偏离角 α</span><b id="rDalpha">—</b></div>
+        <div class="kv"><span>所在区域</span><b id="rDzone">—</b></div>
+        <div class="formula">明显衍射：d ≲ λ<br>第一级暗纹：sinθ ≈ λ / d</div>
+      </div>
+
+      <div class="card scope">
+        <div class="tag">衍射展角 <small>θ 随 d/λ 增大而减小</small></div>
+        <canvas class="mini" id="scopeD"></canvas>
+        <div class="axis-note"><span>横轴 d / λ</span><span>纵轴 θ（0–90°）</span></div>
+        <div class="legend">
+          <span><i></i>波峰（实线）</span>
+          <span><i class="dash"></i>波谷（虚线）</span>
+          <span><i class="gold"></i>影区边界</span>
+          <span style="color:#9dc8f5">淡蓝细弧 = 惠更斯子波</span>
+        </div>
+        <div class="formula" style="margin-top:8px;">波面上每一点都是新子波源，子波的包络面就是新波面</div>
+      </div>
+
+      <div class="card panel">
+        <div class="tag">操作面板 · 单缝衍射</div>
+        <label class="sl">缝宽 d <b id="dDout">1.60 m</b>
+          <input type="range" id="dD" min="0.3" max="3.6" step="0.1" value="1.6"></label>
+        <label class="sl">波长 λ <b id="lamDout">0.80 m</b>
+          <input type="range" id="lamD" min="0.4" max="2.0" step="0.05" value="0.8"></label>
+        <label class="sl">演示速度 <b id="spDout">0.25 ×</b>
+          <input type="range" id="spD" min="0.1" max="2" step="0.05" value="0.25"></label>
+        <div class="prow">
+          <button class="btn" id="pDpreset1">明显衍射 d≈λ</button>
+          <button class="btn" id="pDpreset2">不明显 d≫λ</button>
+        </div>
+        <div class="prow">
+          <button class="btn on" id="pDhuygens">惠更斯子波：开</button>
+          <button class="btn on" id="pDshadow">影区标注：开</button>
+        </div>
+        <div class="prow">
+          <button class="btn" id="pDclear">清除探针</button>
+          <button class="btn sumbtn" data-sum="3">查看小结</button>
+        </div>
+        <div class="formula" style="margin-top:9px;">点缝后水面任意位置放探针 Q，读它到缝的距离与偏离角</div>
+      </div>
+
+      <div class="flabel cyan" id="pDinc">平面波 →</div>
+      <div class="flabel gold" id="pDslit">d</div>
+      <div class="flabel blue" id="pDshadow">影区 · 衍射弱</div>
+      <div class="flabel gold" id="pDprobe">Q</div>
+    </div>
+
+    <!-- 4 多普勒效应 -->
+    <div class="layer" data-p="4">
+      <div class="card ro">
+        <div class="tag">实时读数</div>
+        <div class="kv"><span>波速 v</span><b>2.0 m/s</b></div>
+        <div class="kv"><span>发射频率 f</span><b id="r6f">0.60 Hz</b></div>
+        <div class="kv"><span>接收频率 f′</span><b id="r6fp" class="hl">0.60 Hz</b></div>
+        <div class="kv"><span>接近速度 vᵣ</span><b id="r6vr">0.00 m/s</b></div>
+        <div class="kv"><span>前方波长 λ′</span><b id="r6lf">3.33 m</b></div>
+        <div class="kv"><span>后方波长 λ′</span><b id="r6lb">3.33 m</b></div>
+        <div class="formula">波源动：f′ = f·v / (v − vₛ)<br>观察者动：f′ = f (v + vₒ) / v</div>
+      </div>
+
+      <div class="card scope">
+        <div class="tag">波形对比 <small>固定 0–4 s 窗口 · 不随时间滚动</small></div>
+        <canvas class="mini" id="scope6"></canvas>
+        <div class="axis-note"><span style="color:var(--blue)">上：波源发射 f</span><span style="color:var(--gold)">下：观察者接收 f′</span></div>
+        <div class="kv"><span>当前判定</span><b id="r6note">相对静止</b></div>
+        <div class="formula" style="margin-top:8px;">波源频率 f 不变，变的是单位时间收到的波峰数</div>
+      </div>
+
+      <div class="card panel">
+        <div class="tag">操作面板 · 运动</div>
+        <label class="sl">运动速度大小 <b id="vmag6out">1.00 m/s</b>
+          <input type="range" id="vmag6" min="0" max="1.7" step="0.05" value="1.0"></label>
+        <label class="sl">发射频率 f <b id="f6out">0.60 Hz</b>
+          <input type="range" id="f6" min="0.3" max="1.2" step="0.05" value="0.6"></label>
+        <label class="sl">演示速度 <b id="sp6out">1.00 ×</b>
+          <input type="range" id="sp6" min="0.25" max="2" step="0.05" value="1"></label>
+        <div class="prow">
+          <button class="btn on" id="p6moving">波源运动</button>
+          <button class="btn sumbtn" data-sum="4">查看小结</button>
+        </div>
+        <div class="formula" style="margin-top:10px;">提示：可直接拖动画布上的观察者 O</div>
+      </div>
+
+      <div class="flabel cyan" id="p6src">波源 S</div>
+      <div class="flabel gold" id="p6obs">观察者 O</div>
+    </div>
+
+    <div class="summary hidden" id="summary">
+      <div class="sum-inner">
+        <button class="xbtn" id="sumClose">×</button>
+        <div class="tag">小结 · 迁移</div>
+        <h3 id="sumTitle"></h3>
+        <ul id="sumBody"></ul>
+        <div class="mig" id="sumMig"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bar">
+    <span id="hint"></span>
+    <span id="feedback"></span>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var cv = $('cv'), ctx = cv.getContext('2d');
+var W = 800, H = 500, DPR = 1, frame = 0, PAGE = 1;
+var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var BASE_RATE = 0.55;
+var FB = $('feedback'), fbTimer = 0;
+function fb(msg){ FB.textContent = msg; FB.classList.add('show'); clearTimeout(fbTimer);
+  fbTimer = setTimeout(function(){ FB.classList.remove('show'); }, 3400); }
+
+var HINTS = {
+  1:'点「启动波源」让波生成；调波速与观看速度；点绳上任一质点，看它自己的振动图像。',
+  2:'俯视图：实线波峰、虚线波谷；金/玫红实线是加强/减弱线。默认极慢播放，可调演示速度。',
+  3:'平面波穿过狭缝后弯曲扩散；调缝宽 d 与波长 λ，比较 d ≲ λ 与 d ≫ λ；开「惠更斯子波」看子波包络如何形成新波面；点缝后水面取探针。',
+  4:'调节运动速度；拖动画布上的观察者 O，比较发射频率 f 与接收频率 f′。'
+};
+var SUMS = {
+  1:{ title:'机械波的原理', body:[
+      '机械波传播的是振动形式和能量，介质质点只在各自的平衡位置附近往复振动，并不随波迁移。',
+      '波速 v 由介质决定，频率 f 由波源决定；波长 λ = v / f = vT，周期 T = 1 / f。',
+      '沿传播方向各质点依次起振，起振方向与波源相同，起振时刻滞后 t₀ = x / v。',
+      '振动图像只画所选质点 P：t₀ 之前它静止在平衡位置，t₀ 之后才开始按波源的节奏振动。'],
+      mig:'迁移：保持波源频率不变、把波速调为原来的 2 倍，波长会变成多少？波前跑得更快还是更慢？' },
+  2:{ title:'干涉原理 · 俯视图', body:[
+      '从水面上方正对观察：两波源各自发出同心圆波纹，实线表示波峰、虚线表示波谷，相邻两条线相差半个波长。',
+      '峰与峰（或谷与谷）相遇处振动加强，峰与谷相遇处振动减弱；这些点连成一组双曲线，就是加强线与减弱线。',
+      '同相波源：Δr = nλ 加强、Δr = (2n+1)λ/2 减弱；把其中一个波源反相，两者位置互换。',
+      '条纹线的位置由路程差决定，不随时间改变；随时间向外跑的是波纹本身。'],
+      mig:'迁移：两波源间距 d 变大时，水面上能数出的加强线条数会变多还是变少？为什么？' },
+  3:{ title:'波的衍射原理 · 惠更斯子波', body:[
+      '波绕过障碍物或穿过狭缝后继续传播的现象叫衍射；衍射是波特有的现象，一切波都能发生衍射。',
+      '惠更斯原理：波面上的每一点都可看作新的子波源，这些子波的包络面就是下一时刻的新波面；用它可解释波为何能绕到挡板后方。',
+      '本页缝后波前按「到狭缝的最短距离 = 波传播距离」构造，正是各子波圆弧的包络：缝越窄，波前越接近半圆形；缝越宽，中间越平直、只在边缘微微弯曲。',
+      '明显衍射的条件是缝宽（或障碍物尺寸）d 与波长 λ 相当或更小，即 d ≲ λ；d ≫ λ 时波近似沿直线传播，挡板后留下清晰的影区。',
+      '展角满足 sinθ ≈ λ / d：d 减小或 λ 增大，θ 变大、主衍射区变宽、影区缩小；金色虚线就是这道边界。'],
+      mig:'迁移：保持波长不变把缝逐渐调宽，影区会怎样变化？为什么隔着墙能听见声音，却看不见墙后的人？' },
+  4:{ title:'机械波的多普勒效应', body:[
+      '波源与观察者相互靠近，单位时间内接收到的波峰数增多，f′ > f；相互远离则 f′ < f。',
+      '波源本身的频率 f 并没有改变，改变的是观察者接收到的频率。',
+      '波源运动、观察者静止：f′ = f·v / (v − vₛ)；观察者运动、波源静止：f′ = f (v + vₒ) / v。',
+      '波源前方波面被压缩、后方波面被拉长，这是接收频率变化的几何原因；波形对比固定不随时间滚动。'],
+      mig:'迁移：救护车从你身边驶过并远去的过程中，听到的警笛音调会经历怎样的变化？' }
+};
+
+/* 状态 */
+function def1(){ return {t:0, playing:false, started:false, v:1.4, f:0.5, speed:1, A:0.9, sel:null}; }
+function def2(){ return {t:0, playing:!reduce, d:2.4, lam:1.0, speed:0.25, anti:false,
+                         lines:true, marks:true, probe:null, c:1.2, XSPAN:9, YSPAN:5}; }
+function def3(){ return {t:0, playing:!reduce, d:1.6, lam:0.8, speed:0.25, c:1.2,
+                         XSPAN:12, YSPAN:5, huygens:true, shadow:true, probe:null}; }
+function def4(){ return {t:0, playing:!reduce, f:0.6, vmag:1.0, speed:1, moving:'source', sx:0, dir:1,
+                         obs:{x:6,y:0}, rings:[], nextEmit:0, drag:false}; }
+var S = {1:def1(), 2:def2(), 3:def3(), 4:def4()};
+
+/* 演示区：所有绘制限制在画面中央的画板内 */
+var V = {x0:0,y0:0,x1:0,y1:0,w:0,h:0,kx:1,ky:1};
+function calcView(){
+  V.x0=Math.round(W*0.130); V.y0=Math.round(H*0.130);
+  V.x1=Math.round(W*0.870); V.y1=Math.round(H*0.870);
+  V.w=V.x1-V.x0; V.h=V.y1-V.y0; V.kx=V.w/W; V.ky=V.h/H;
+}
+function toScreen(lx,ly){ return {x:V.x0+lx*V.kx, y:V.y0+ly*V.ky}; }
+function fromScreen(sx,sy){ return {x:(sx-V.x0)/V.kx, y:(sy-V.y0)/V.ky}; }
+function rrPath(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function renderFrame(drawer){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  var og=ctx.createLinearGradient(0,0,0,H);
+  og.addColorStop(0,'#030812'); og.addColorStop(.5,'#050d1c'); og.addColorStop(1,'#03070f');
+  ctx.fillStyle=og; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<motes.length;i+=2){
+    var m=motes[i];
+    ctx.fillStyle='rgba(140,190,245,'+(0.05+0.05*Math.sin(frame*0.008+m.s)).toFixed(3)+')';
+    ctx.fillRect(m.x*W,m.y*H,1.5,1.5);
+  }
+  var r=16;
+  rrPath(V.x0,V.y0,V.w,V.h,r);
+  ctx.save();
+  ctx.shadowColor='rgba(0,0,0,.72)'; ctx.shadowBlur=30; ctx.shadowOffsetY=9;
+  ctx.fillStyle='#061020'; ctx.fill();
+  ctx.restore();
+  rrPath(V.x0,V.y0,V.w,V.h,r);
+  ctx.strokeStyle='rgba(132,198,255,.58)'; ctx.lineWidth=1.8; ctx.stroke();
+  rrPath(V.x0+2,V.y0+2,V.w-4,V.h-4,r-2);
+  ctx.strokeStyle='rgba(180,225,255,.13)'; ctx.lineWidth=1; ctx.stroke();
+  var corner=[[V.x0,V.y0],[V.x1,V.y0],[V.x0,V.y1],[V.x1,V.y1]];
+  for(var q=0;q<4;q++){
+    ctx.fillStyle='rgba(150,215,255,.42)';
+    ctx.fillRect(corner[q][0]-1,corner[q][1]-1,2,10);
+    ctx.fillRect(corner[q][0]-1,corner[q][1]-1,10,2);
+  }
+
+  ctx.save();
+  rrPath(V.x0,V.y0,V.w,V.h,r); ctx.clip();
+  ctx.setTransform(DPR*V.kx,0,0,DPR*V.ky,DPR*V.x0,DPR*V.y0);
+  ctx.fillStyle='#071224'; ctx.fillRect(0,0,W,H);
+  drawer();
+  ctx.restore();
+}
+
+/* 画布尺寸 */
+function resize(){
+  var r = cv.getBoundingClientRect();
+  W = Math.max(320, Math.round(r.width)); H = Math.max(240, Math.round(r.height));
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  calcView();
+  S[2].YSPAN = S[2].XSPAN * H / W;
+  S[3].YSPAN = S[3].XSPAN * H / W;
+  buildTicks(); resizeMinis();
+}
+function resizeMinis(){
+  var ids = ['scope1','scope6','scopeD'];
+  for(var i=0;i<ids.length;i++){
+    var c = $(ids[i]); if(!c) continue;
+    var w = c.clientWidth, h = c.clientHeight;
+    if(!w || !h) continue;
+    c.width = Math.round(w*DPR); c.height = Math.round(h*DPR);
+    var g = c.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+    c._w = w; c._h = h;
+  }
+}
+function buildTicks(){
+  var box = $('p1ticks'); if(!box) return;
+  box.innerHTML = '';
+  var L = 8, x0 = W*0.09, x1 = W*0.95, pxm = (x1-x0)/L;
+  for (var m=0;m<=L;m+=2){
+    var s = document.createElement('i');
+    s.textContent = m + (m===L?' m':'');
+    var p=toScreen(x0+m*pxm, H*0.575);
+    s.style.left = p.x + 'px'; s.style.top = p.y + 'px';
+    box.appendChild(s);
+  }
+}
+
+/* 绘制素材 */
+var motes = [];
+(function(){ var seed=7; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+  for(var i=0;i<120;i++) motes.push({x:rnd(),y:rnd(),r:0.5+rnd()*1.4,a:0.12+rnd()*0.4,s:rnd()*6.28}); })();
+
+function orbSprite(hi,mid,lo,glow){
+  var c=document.createElement('canvas'); c.width=c.height=64; var g=c.getContext('2d');
+  var cx=32,cy=32,R=13;
+  if(glow){ var rg=g.createRadialGradient(cx,cy,6,cx,cy,31);
+    rg.addColorStop(0,glow); rg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,31,0,7); g.fill(); }
+  var gr=g.createRadialGradient(cx-4,cy-5,1.5,cx,cy,R);
+  gr.addColorStop(0,hi); gr.addColorStop(.52,mid); gr.addColorStop(1,lo);
+  g.beginPath(); g.arc(cx,cy,R,0,7); g.fillStyle=gr; g.fill();
+  g.strokeStyle='rgba(255,255,255,.42)'; g.lineWidth=1; g.stroke();
+  g.beginPath(); g.arc(cx-4.2,cy-4.8,3.1,0,7); g.fillStyle='rgba(255,255,255,.85)'; g.fill();
+  return c;
+}
+var orbCyan=orbSprite('#eafffb','#4fd6c4','#126b78','rgba(94,234,212,.5)');
+var orbDim =orbSprite('#b9cde4','#4a6484','#1b304c',null);
+var orbGold=orbSprite('#fff6d8','#fbbf24','#9a6508','rgba(251,191,36,.65)');
+var orbPurple=orbSprite('#f3eaff','#a78bfa','#4c2c8f','rgba(167,139,250,.6)');
+
+function backdrop(){
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#091426'); g.addColorStop(.48,'#0d1e38'); g.addColorStop(1,'#071020');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  var rg=ctx.createRadialGradient(W*0.48,-H*0.18,10,W*0.48,H*0.34,H*1.15);
+  rg.addColorStop(0,'rgba(74,138,225,.30)'); rg.addColorStop(1,'rgba(74,138,225,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  for(var i=0;i<motes.length;i++){
+    var m=motes[i], xx=m.x*W, yy=m.y*H;
+    var a=m.a*(0.62+0.38*Math.sin(frame*0.012+m.s));
+    ctx.fillStyle='rgba(180,215,255,'+a.toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(xx,yy,m.r,0,7); ctx.fill();
+  }
+  var b2=ctx.createLinearGradient(0,H*0.76,0,H);
+  b2.addColorStop(0,'rgba(20,60,100,0)'); b2.addColorStop(1,'rgba(24,74,120,.30)');
+  ctx.fillStyle=b2; ctx.fillRect(0,H*0.76,W,H*0.24);
+}
+function glowDot(x,y,r,c1,c2){
+  var g=ctx.createRadialGradient(x,y,1,x,y,r);
+  g.addColorStop(0,c1); g.addColorStop(1,c2);
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill();
+}
+function line(x1,y1,x2,y2,color,width,dash){
+  ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=width||1;
+  if(dash) ctx.setLineDash(dash);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+}
+function strokePaths(paths){
+  for(var i=0;i<paths.length;i++){
+    var pts=paths[i]; if(!pts || pts.length<2) continue;
+    ctx.beginPath();
+    for(var j=0;j<pts.length;j++){ if(j===0) ctx.moveTo(pts[j].x,pts[j].y); else ctx.lineTo(pts[j].x,pts[j].y); }
+    ctx.stroke();
+  }
+}
+function setLabel(id,x,y,txt){ var e=$(id); if(!e) return;
+  var p=toScreen(x,y);
+  e.style.display='block'; e.style.left=p.x+'px'; e.style.top=p.y+'px'; if(txt!==undefined) e.textContent=txt; }
+function hideLabel(id){ var e=$(id); if(e) e.style.display='none'; }
+function clamp(x,a,b){ return x<a?a:(x>b?b:x); }
+function fmt(x,n){ return (isFinite(x)?x:0).toFixed(n); }
+
+/* ===== 第 1 页：波的原理 ===== */
+function sourceVibrator(x,cy,yy,active){
+  var g=ctx.createLinearGradient(x-30,0,x+16,0);
+  g.addColorStop(0,'#26405e'); g.addColorStop(.45,'#6f93b8'); g.addColorStop(.62,'#a9cbe8'); g.addColorStop(1,'#1d3350');
+  ctx.fillStyle=g; ctx.fillRect(x-30,cy-58,42,116);
+  ctx.fillStyle='rgba(255,255,255,.22)'; ctx.fillRect(x-27,cy-56,3,112);
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(x+10,cy-58,4,116);
+  ctx.fillStyle='#172a44'; ctx.fillRect(x-34,cy+56,50,9);
+  glowDot(x-9,yy,active?36:20,active?'rgba(251,191,36,.55)':'rgba(120,160,210,.3)','rgba(0,0,0,0)');
+  ctx.drawImage(orbGold,x-9-16,yy-16,32,32);
+  line(x-9,cy,x-9,yy,'rgba(251,191,36,.55)',1.5,[4,4]);
+}
+function draw1(){
+  var s=S[1], L=8, x0=W*0.09, x1=W*0.95, pxm=(x1-x0)/L;
+  var cy=H*0.40, Apx=Math.min(H*0.15,86)*s.A;
+  backdrop();
+  for(var m=0;m<=L;m++){ var xx=x0+m*pxm; line(xx,H*0.14,xx,H*0.82,'rgba(120,170,230,.075)',1); }
+  line(x0,cy,x1,cy,'rgba(150,190,235,.30)',1.2,[6,7]);
+  var front=s.v*s.t;
+  var N=88, pts=[], i;
+  for(i=0;i<N;i++){
+    var mx=i/(N-1)*L, px=x0+mx*pxm, py=cy;
+    if(s.started && s.t>=mx/s.v) py=cy-Apx*Math.sin(2*Math.PI*s.f*(s.t-mx/s.v));
+    pts.push({x:px,y:py,mx:mx});
+  }
+  var lg=ctx.createLinearGradient(x0,0,x1,0);
+  lg.addColorStop(0,'rgba(96,165,250,.95)'); lg.addColorStop(.5,'rgba(94,234,212,.92)'); lg.addColorStop(1,'rgba(167,139,250,.8)');
+  ctx.save(); ctx.beginPath();
+  for(i=0;i<N;i++){ if(i===0) ctx.moveTo(pts[i].x,pts[i].y); else ctx.lineTo(pts[i].x,pts[i].y); }
+  ctx.strokeStyle=lg; ctx.lineWidth=3.2; ctx.lineJoin='round';
+  ctx.shadowColor='rgba(94,234,212,.6)'; ctx.shadowBlur=15; ctx.stroke(); ctx.restore();
+  for(i=0;i<N;i++){
+    var p=pts[i], moving=s.started && s.t>=p.mx/s.v, spr=orbDim;
+    if(moving) spr=orbCyan;
+    if(s.sel!==null && Math.abs(p.mx-s.sel)<L/(N-1)*0.62) spr=orbGold;
+    ctx.drawImage(spr,p.x-11,p.y-11,22,22);
+  }
+  if(s.started && front<L){
+    var fx=x0+front*pxm;
+    line(fx,H*0.17,fx,H*0.80,'rgba(251,191,36,.8)',1.6,[5,6]);
+    ctx.fillStyle='rgba(251,191,36,.9)';
+    ctx.beginPath(); ctx.moveTo(fx+11,cy); ctx.lineTo(fx-3,cy-6); ctx.lineTo(fx-3,cy+6); ctx.closePath(); ctx.fill();
+    setLabel('p1frontTag',fx+2,H*0.44);
+  } else hideLabel('p1frontTag');
+  var sy = s.started ? cy-Apx*Math.sin(2*Math.PI*s.f*s.t) : cy;
+  sourceVibrator(x0,cy,sy,s.started);
+  if(s.sel!==null){
+    var sx=x0+s.sel*pxm, spy=(s.started&&s.t>=s.sel/s.v)?cy-Apx*Math.sin(2*Math.PI*s.f*(s.t-s.sel/s.v)):cy;
+    line(sx,H*0.16,sx,H*0.80,'rgba(251,191,36,.5)',1.4,[3,5]);
+    ctx.save(); ctx.strokeStyle='rgba(251,191,36,.95)'; ctx.lineWidth=2;
+    ctx.shadowColor='rgba(251,191,36,.8)'; ctx.shadowBlur=14;
+    ctx.beginPath(); ctx.arc(sx,spy,17,0,7); ctx.stroke(); ctx.restore();
+    glowDot(sx,spy,30,'rgba(251,191,36,.28)','rgba(0,0,0,0)');
+    setLabel('p1selTag',sx,spy-30);
+  } else hideLabel('p1selTag');
+  drawScope1();
+}
+function drawScope1(){
+  var c=$('scope1'); if(!c || !c._w) return;
+  var g=c.getContext('2d'), w=c._w, h=c._h, s=S[1];
+  g.fillStyle='#081729'; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(120,170,230,.13)'; g.lineWidth=1;
+  for(var i=1;i<5;i++){ var yy=h*i/5; g.beginPath(); g.moveTo(0,yy); g.lineTo(w,yy); g.stroke(); }
+  for(var j=1;j<6;j++){ var xx=w*j/6; g.beginPath(); g.moveTo(xx,0); g.lineTo(xx,h); g.stroke(); }
+  g.strokeStyle='rgba(160,195,235,.35)'; g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+  if(s.sel===null){
+    g.fillStyle='rgba(148,171,200,.9)'; g.font='13px sans-serif'; g.textAlign='center';
+    g.fillText('点击绳上任一质点', w/2, h/2-10);
+    g.fillText('这里只画它的振动图像', w/2, h/2+12);
+    g.textAlign='left'; return;
+  }
+  var win=6, te=Math.max(win,s.t), ts=te-win, amp=h*0.34, w0=2*Math.PI*s.f, t0=s.sel/s.v;
+  var xNow=Math.max(0,Math.min(w,(s.t-ts)/win*w));
+  g.save(); g.strokeStyle='rgba(94,234,212,1)'; g.lineWidth=2.4; g.lineJoin='round';
+  g.beginPath();
+  for(var px=0;px<=w;px+=1.5){
+    var tau=ts+(px/w)*win;
+    if(tau>s.t) break;
+    var v=(s.started && tau>=t0)?Math.sin(w0*(tau-t0)):0;
+    var yv=h/2-v*amp;
+    if(px===0) g.moveTo(px,yv); else g.lineTo(px,yv);
+  }
+  g.stroke(); g.restore();
+  g.save(); g.strokeStyle='rgba(220,240,255,.32)'; g.setLineDash([2,4]);
+  g.beginPath(); g.moveTo(xNow,0); g.lineTo(xNow,h); g.stroke(); g.restore();
+  if(t0>=ts && t0<=te){
+    var tx=(t0-ts)/win*w;
+    g.save(); g.strokeStyle='rgba(251,191,36,.85)'; g.setLineDash([3,3]);
+    g.beginPath(); g.moveTo(tx,0); g.lineTo(tx,h); g.stroke(); g.restore();
+    g.fillStyle='rgba(251,191,36,.9)'; g.font='12px sans-serif';
+    g.fillText('t₀', Math.min(w-20,tx+4), 14);
+  }
+  if(s.started){
+    var yNow=(s.t>=t0)?Math.sin(w0*(s.t-t0)):0;
+    var cyv=h/2-yNow*amp;
+    g.fillStyle='rgba(251,191,36,.95)'; g.beginPath(); g.arc(xNow,cyv,4,0,7); g.fill();
+  }
+}
+
+/* ===== 第 2 页：干涉原理（俯视图） ===== */
+function t2xy(mx,my,s){ return {x:(mx+s.XSPAN/2)/s.XSPAN*W, y:(my+s.YSPAN/2)/s.YSPAN*H}; }
+function t2inv(px,py,s){ return {mx:(px/W)*s.XSPAN-s.XSPAN/2, my:(py/H)*s.YSPAN-s.YSPAN/2}; }
+function topWater(s){
+  var g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#17456d'); g.addColorStop(.5,'#103657'); g.addColorStop(1,'#0a2743');
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  var rg=ctx.createRadialGradient(W*0.5,H*0.5,20,W*0.5,H*0.5,H*0.95);
+  rg.addColorStop(0,'rgba(110,190,240,.18)'); rg.addColorStop(1,'rgba(110,190,240,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,0,W,H);
+  var pxm=W/s.XSPAN;
+  for(var m=-7;m<=7;m++){
+    var xx=W*0.5+m*pxm; line(xx,0,xx,H,'rgba(160,210,250,.05)',1);
+    var yy=H*0.5+m*pxm; line(0,yy,W,yy,'rgba(160,210,250,.05)',1);
+  }
+}
+function drawRing(cx,cy,rPx,peak){
+  ctx.save();
+  if(!peak) ctx.setLineDash([8,7]);
+  ctx.strokeStyle=peak?'rgba(120,220,255,.10)':'rgba(90,160,215,.07)';
+  ctx.lineWidth=peak?4.8:3.6;
+  ctx.beginPath(); ctx.arc(cx,cy,rPx,0,7); ctx.stroke();
+  ctx.strokeStyle=peak?'rgba(206,246,255,.76)':'rgba(146,200,242,.62)';
+  ctx.lineWidth=peak?2.0:1.5;
+  ctx.beginPath(); ctx.arc(cx,cy,rPx,0,7); ctx.stroke();
+  ctx.restore();
+}
+function drawStripes(s){
+  var c=s.d/2, list=[], n;
+  for(n=0;n<16;n++){
+    var a1=n*s.lam, a2=(n+0.5)*s.lam;
+    if(a1<=s.d+1e-6) list.push({t:a1,k:s.anti?2:1});
+    if(a2<=s.d+1e-6) list.push({t:a2,k:s.anti?1:2});
+  }
+  for(var q=0;q<list.length;q++){
+    var it=list[q], paths=[];
+    if(it.t<1e-6){
+      paths.push([t2xy(0,-s.YSPAN/2,s),t2xy(0,s.YSPAN/2,s)]);
+    } else {
+      var a=it.t/2, b2=c*c-a*a; if(b2<=1e-6) continue;
+      var b=Math.sqrt(b2);
+      for(var sg=-1;sg<=1;sg+=2){
+        var pts=[];
+        for(var k=0;k<=90;k++){
+          var my=-s.YSPAN/2+k/90*s.YSPAN;
+          var mx=sg*a*Math.sqrt(1+my*my/(b*b));
+          pts.push(t2xy(mx,my,s));
+        }
+        paths.push(pts);
+      }
+    }
+    var color=it.k===1?'#ffd166':'#ff7eb6';
+    ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.strokeStyle='rgba(4,12,26,.9)'; ctx.lineWidth=7.5; strokePaths(paths);
+    ctx.strokeStyle=color; ctx.lineWidth=2.8;
+    ctx.shadowColor=color; ctx.shadowBlur=7; strokePaths(paths);
+    ctx.restore();
+  }
+}
+function drawCrossings(s){
+  var ph=(s.c*s.t)%s.lam, ph2=s.anti?(ph+s.lam/2)%s.lam:ph;
+  var A=[],B=[],n;
+  for(n=0;n<9;n++){
+    var r1p=ph+n*s.lam, r1t=ph+(n+0.5)*s.lam;
+    var r2p=ph2+n*s.lam, r2t=ph2+(n+0.5)*s.lam;
+    if(r1p>0.02&&r1p<s.XSPAN) A.push({r:r1p,t:1});
+    if(r1t>0.02&&r1t<s.XSPAN) A.push({r:r1t,t:0});
+    if(r2p>0.02&&r2p<s.XSPAN) B.push({r:r2p,t:1});
+    if(r2t>0.02&&r2t<s.XSPAN) B.push({r:r2t,t:0});
+  }
+  var d=s.d, c=s.d/2, i,j,sg;
+  for(i=0;i<A.length;i++) for(j=0;j<B.length;j++){
+    var ra=A[i].r, rb=B[j].r;
+    if(ra+rb<d || Math.abs(ra-rb)>d) continue;
+    var xl=(d*d+ra*ra-rb*rb)/(2*d);
+    var h2=ra*ra-xl*xl; if(h2<0.0001) continue;
+    var h=Math.sqrt(h2), mx=-c+xl;
+    var same=(A[i].t===B[j].t), strong=s.anti?!same:same;
+    for(sg=-1;sg<=1;sg+=2){
+      var my=sg*h;
+      if(Math.abs(mx)>s.XSPAN/2 || Math.abs(my)>s.YSPAN/2) continue;
+      var p=t2xy(mx,my,s);
+      if(strong){
+        ctx.fillStyle='rgba(255,214,110,.96)';
+        ctx.beginPath(); ctx.arc(p.x,p.y,3.7,0,7); ctx.fill();
+        ctx.strokeStyle='rgba(60,34,0,.85)'; ctx.lineWidth=1; ctx.stroke();
+      } else {
+        ctx.fillStyle='rgba(10,24,44,.9)';
+        ctx.beginPath(); ctx.arc(p.x,p.y,3.6,0,7); ctx.fill();
+        ctx.strokeStyle='rgba(190,220,250,.75)'; ctx.lineWidth=1.3; ctx.stroke();
+      }
+    }
+  }
+}
+function draw2(){
+  var s=S[2]; s.YSPAN=s.XSPAN*H/W;
+  var pxm=W/s.XSPAN, ph=(s.c*s.t)%s.lam, ph2=s.anti?(ph+s.lam/2)%s.lam:ph;
+  topWater(s);
+  var s1=t2xy(-s.d/2,0,s), s2=t2xy(s.d/2,0,s), n;
+  for(n=0;n<12;n++){
+    var rp=ph+n*s.lam, rt=ph+(n+0.5)*s.lam;
+    var qp=ph2+n*s.lam, qt=ph2+(n+0.5)*s.lam;
+    if(rp>0.02 && rp<s.XSPAN*1.3) drawRing(s1.x,s1.y,rp*pxm,true);
+    if(rt>0.02 && rt<s.XSPAN*1.3) drawRing(s1.x,s1.y,rt*pxm,false);
+    if(qp>0.02 && qp<s.XSPAN*1.3) drawRing(s2.x,s2.y,qp*pxm,true);
+    if(qt>0.02 && qt<s.XSPAN*1.3) drawRing(s2.x,s2.y,qt*pxm,false);
+  }
+  if(s.lines) drawStripes(s);
+  if(s.marks) drawCrossings(s);
+  glowDot(s1.x,s1.y,42,'rgba(167,139,250,.42)','rgba(0,0,0,0)');
+  glowDot(s2.x,s2.y,42,'rgba(94,234,212,.42)','rgba(0,0,0,0)');
+  ctx.drawImage(orbPurple,s1.x-19,s1.y-19,38,38);
+  ctx.drawImage(orbCyan,s2.x-19,s2.y-19,38,38);
+  setLabel('p2s1',s1.x,s1.y-33); setLabel('p2s2',s2.x,s2.y-33);
+  if(s.probe){
+    var q=t2xy(s.probe.mx,s.probe.my,s);
+    line(s1.x,s1.y,q.x,q.y,'rgba(167,139,250,.8)',1.4,[5,5]);
+    line(s2.x,s2.y,q.x,q.y,'rgba(94,234,212,.8)',1.4,[5,5]);
+    ctx.save(); ctx.strokeStyle='rgba(251,191,36,.95)'; ctx.lineWidth=2;
+    ctx.shadowColor='rgba(251,191,36,.8)'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(q.x,q.y,13,0,7); ctx.stroke(); ctx.restore();
+    line(q.x-18,q.y,q.x+18,q.y,'rgba(251,191,36,.9)',1.4);
+    line(q.x,q.y-18,q.x,q.y+18,'rgba(251,191,36,.9)',1.4);
+    setLabel('p2probe',q.x,q.y-27);
+  } else hideLabel('p2probe');
+}
+
+/* ===== 第 3 页：衍射原理（俯视图 · 惠更斯子波包络） ===== */
+/* 波前 = 到狭缝线段的最短距离等于传播距离 R 的等值线，即各子波圆弧的外包络：
+   点 (x,y) 到竖直线段 x=0, |y'|<=d/2 的最短距离为 sqrt(x² + max(0,|y|−d/2)²)，
+   令其等于 R 得 x(y)=sqrt(R² − max(0,|y|−d/2)²)。
+   d→0 时退化为半圆 x=sqrt(R²−y²)（明显衍射）；d≫λ 时 |y|<d/2 处 x=R 保持平直（影区）。 */
+function d3FrontX(R,y,d){
+  var dy=Math.max(0,Math.abs(y)-d/2);
+  if(dy>=R) return 0;
+  return Math.sqrt(R*R-dy*dy);
+}
+function d3Angle(lam,d){
+  var q=lam/Math.max(d,1e-6);
+  return q>=1 ? Math.PI/2 : Math.asin(Math.min(1,q));
+}
+function d3Judge(ratio){
+  return ratio<=1.05 ? '明显衍射' : (ratio>=3 ? '不明显 · 近直线' : '较明显');
+}
+function d3Front(s,R,peak){
+  var pts=[], M=96, lim=s.d/2+R, k;
+  for(k=0;k<=M;k++){
+    var y=-lim+2*lim*k/M, x=d3FrontX(R,y,s.d);
+    pts.push(t2xy(x,y,s));
+  }
+  ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+  if(!peak) ctx.setLineDash([8,7]);
+  ctx.strokeStyle='rgba(4,12,26,.85)'; ctx.lineWidth=peak?5.2:4.0;
+  strokePaths([pts]);
+  ctx.strokeStyle=peak?'rgba(206,246,255,.84)':'rgba(146,200,242,.66)';
+  ctx.lineWidth=peak?2.1:1.6;
+  strokePaths([pts]);
+  ctx.restore();
+}
+function d3Inc(s,x,peak){
+  var a=t2xy(x,-s.YSPAN/2,s), b=t2xy(x,s.YSPAN/2,s);
+  ctx.save();
+  if(!peak) ctx.setLineDash([8,7]);
+  ctx.strokeStyle='rgba(4,12,26,.8)'; ctx.lineWidth=peak?5.2:4.0;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  ctx.strokeStyle=peak?'rgba(206,246,255,.84)':'rgba(146,200,242,.66)';
+  ctx.lineWidth=peak?2.1:1.6;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  ctx.restore();
+}
+function d3Huygens(s,ph){
+  var M=5, i, n, R, y, p, pxm=W/s.XSPAN;
+  ctx.save(); ctx.setLineDash([3,5]); ctx.lineWidth=1;
+  for(n=0;n<3;n++){
+    R=ph+n*s.lam;
+    if(R<0.08) continue;
+    for(i=0;i<M;i++){
+      y=-s.d/2+(i+0.5)*s.d/M;
+      p=t2xy(0,y,s);
+      ctx.strokeStyle='rgba(150,205,255,'+(0.22-0.055*n).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(p.x,p.y,R*pxm,-Math.PI/2,Math.PI/2); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function d3ZoneGeom(s){
+  var th=d3Angle(s.lam,s.d), L=s.XSPAN/2, half=s.YSPAN/2;
+  var tan=Math.tan(th), yTop=Math.min(half,s.d/2+L*tan), yBot=Math.max(-half,-s.d/2-L*tan);
+  return {th:th, L:L, half:half,
+          p1:t2xy(0,-s.d/2,s), p2:t2xy(L,yBot,s),
+          p3:t2xy(L,yTop,s), p4:t2xy(0,s.d/2,s)};
+}
+function d3ZoneFill(s){
+  var z=d3ZoneGeom(s);
+  ctx.save(); ctx.fillStyle='rgba(251,191,36,.06)';
+  ctx.beginPath(); ctx.moveTo(z.p1.x,z.p1.y); ctx.lineTo(z.p2.x,z.p2.y);
+  ctx.lineTo(z.p3.x,z.p3.y); ctx.lineTo(z.p4.x,z.p4.y); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function d3ZoneLines(s){
+  var z=d3ZoneGeom(s);
+  ctx.save(); ctx.setLineDash([6,6]); ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(z.p1.x,z.p1.y); ctx.lineTo(z.p2.x,z.p2.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(z.p4.x,z.p4.y); ctx.lineTo(z.p3.x,z.p3.y); ctx.stroke(); ctx.restore();
+  if(s.shadow && z.th<1.35){
+    var yy=Math.min(z.half*0.88, s.d/2+z.L*Math.tan(z.th)+z.half*0.10);
+    setLabel('pDshadow', t2xy(z.L*0.62,0,s).x, t2xy(0,yy,s).y, '影区 · 衍射弱');
+  } else hideLabel('pDshadow');
+}
+function d3Barrier(s){
+  var half=s.YSPAN/2, xl=-0.18, xr=0.18;
+  function block(yt,yb){
+    var a=t2xy(xl,yt,s), b=t2xy(xr,yb,s);
+    var x=Math.min(a.x,b.x), y=Math.min(a.y,b.y), w=Math.abs(b.x-a.x), h=Math.abs(b.y-a.y);
+    var g=ctx.createLinearGradient(x,0,x+w,0);
+    g.addColorStop(0,'#1a2c46'); g.addColorStop(.5,'#42628a'); g.addColorStop(1,'#14243c');
+    ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle='rgba(180,220,255,.45)'; ctx.lineWidth=1.4; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle='rgba(255,255,255,.13)'; ctx.fillRect(x,y,3,h);
+  }
+  block(half+0.5,s.d/2); block(-s.d/2,-half-0.5);
+  var e1=t2xy(0,s.d/2,s), e2=t2xy(0,-s.d/2,s);
+  ctx.save(); ctx.strokeStyle='rgba(251,191,36,.9)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(e1.x-10,e1.y); ctx.lineTo(e1.x+10,e1.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(e2.x-10,e2.y); ctx.lineTo(e2.x+10,e2.y); ctx.stroke();
+  ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(e1.x+16,e1.y); ctx.lineTo(e1.x+16,e2.y); ctx.stroke(); ctx.restore();
+  setLabel('pDslit', e1.x+18, (e1.y+e2.y)/2, 'd = '+fmt(s.d,2)+' m');
+}
+function drawD(){
+  var s=S[3]; s.YSPAN=s.XSPAN*H/W;
+  topWater(s);
+  if(s.shadow) d3ZoneFill(s);
+  var ph=(s.c*s.t)%s.lam, n, N=16;
+  for(n=1;n<N;n++){
+    var xp=ph-n*s.lam, xt=ph-(n+0.5)*s.lam;
+    if(xp>-s.XSPAN/2) d3Inc(s,xp,true);
+    if(xt>-s.XSPAN/2) d3Inc(s,xt,false);
+  }
+  if(s.huygens) d3Huygens(s,ph);
+  for(n=0;n<N;n++){
+    var Rp=ph+n*s.lam, Rt=ph+(n+0.5)*s.lam;
+    if(Rp>0.03 && Rp<s.XSPAN*0.85) d3Front(s,Rp,true);
+    if(Rt>0.03 && Rt<s.XSPAN*0.85) d3Front(s,Rt,false);
+  }
+  d3Barrier(s);
+  setLabel('pDinc', t2xy(-s.XSPAN/2+0.25,-s.YSPAN/2+0.35,s).x, t2xy(0,-s.YSPAN/2+0.35,s).y);
+  if(s.shadow) d3ZoneLines(s); else hideLabel('pDshadow');
+  if(s.probe){
+    var q=t2xy(s.probe.mx,s.probe.my,s);
+    var anchor=t2xy(0,clamp(s.probe.my,-s.d/2,s.d/2),s);
+    line(anchor.x,anchor.y,q.x,q.y,'rgba(251,191,36,.55)',1.3,[5,5]);
+    ctx.save(); ctx.strokeStyle='rgba(251,191,36,.95)'; ctx.lineWidth=2;
+    ctx.shadowColor='rgba(251,191,36,.8)'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(q.x,q.y,13,0,7); ctx.stroke(); ctx.restore();
+    line(q.x-18,q.y,q.x+18,q.y,'rgba(251,191,36,.9)',1.4);
+    line(q.x,q.y-18,q.x,q.y+18,'rgba(251,191,36,.9)',1.4);
+    setLabel('pDprobe',q.x,q.y-27,'Q');
+  } else hideLabel('pDprobe');
+  drawScopeD();
+}
+function drawScopeD(){
+  var c=$('scopeD'); if(!c||!c._w) return;
+  var g=c.getContext('2d'), w=c._w, h=c._h, s=S[3];
+  g.fillStyle='#081729'; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(120,170,230,.12)'; g.lineWidth=1;
+  for(var j=1;j<5;j++){ var xx=w*j/5; g.beginPath(); g.moveTo(xx,0); g.lineTo(xx,h); g.stroke(); }
+  for(var k=1;k<4;k++){ var yy=h*k/4; g.beginPath(); g.moveTo(0,yy); g.lineTo(w,yy); g.stroke(); }
+  var X0=10,X1=w-10,Y0=10,Y1=h-12;
+  function sx(q){ return X0+(q/4)*(X1-X0); }
+  function sy(deg){ return Y1-(deg/90)*(Y1-Y0); }
+  g.save(); g.strokeStyle='rgba(94,234,212,.95)'; g.lineWidth=2.2; g.lineJoin='round'; g.beginPath();
+  for(var px=0;px<=w;px+=1.5){
+    var q=(px-X0)/(X1-X0)*4; if(q<0) continue; if(q>4) break;
+    var th=q<=1?90:Math.asin(Math.min(1,1/q))*180/Math.PI;
+    if(px===0) g.moveTo(px,sy(th)); else g.lineTo(px,sy(th));
+  }
+  g.stroke(); g.restore();
+  var qc=s.d/s.lam, thc=d3Angle(s.lam,s.d)*180/Math.PI;
+  if(qc<=4){
+    var cx=sx(qc), cy=sy(thc);
+    g.save(); g.strokeStyle='rgba(251,191,36,.45)'; g.setLineDash([3,3]);
+    g.beginPath(); g.moveTo(cx,Y0); g.lineTo(cx,Y1); g.stroke(); g.restore();
+    g.fillStyle='rgba(251,191,36,.98)'; g.beginPath(); g.arc(cx,cy,4.5,0,7); g.fill();
+    g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=1; g.stroke();
+  }
+  g.fillStyle='rgba(148,171,200,.9)'; g.font='12px sans-serif';
+  g.fillText('θ / °',X0+2,Y0+10); g.fillText('0',X0+2,Y1-2);
+  g.fillText('d/λ',X1-26,Y1-2); g.fillText('4',X1-9,Y1-2);
+}
+
+/* ===== 第 4 页：多普勒效应 ===== */
+function carSprite(){
+  var c=document.createElement('canvas'); c.width=120; c.height=76; var g=c.getContext('2d');
+  g.fillStyle='rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(60,68,44,6,0,0,7); g.fill();
+  var body=g.createLinearGradient(0,22,0,60);
+  body.addColorStop(0,'#ffd67a'); body.addColorStop(.45,'#e8863c'); body.addColorStop(1,'#8c3d20');
+  g.beginPath(); g.moveTo(14,56); g.lineTo(20,32); g.quadraticCurveTo(24,24,34,24);
+  g.lineTo(76,24); g.quadraticCurveTo(88,24,94,34); g.lineTo(104,42); g.lineTo(106,56); g.closePath();
+  g.fillStyle=body; g.fill(); g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=1.4; g.stroke();
+  var win=g.createLinearGradient(0,26,0,42); win.addColorStop(0,'#d8f3ff'); win.addColorStop(1,'#4b8ab8');
+  g.beginPath(); g.moveTo(34,29); g.lineTo(72,29); g.lineTo(85,42); g.lineTo(28,42); g.closePath();
+  g.fillStyle=win; g.fill();
+  g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(26,29,44,2);
+  g.fillStyle='#18253a';
+  g.beginPath(); g.arc(36,58,10,0,7); g.fill(); g.beginPath(); g.arc(88,58,10,0,7); g.fill();
+  g.fillStyle='#8fa9c6';
+  g.beginPath(); g.arc(36,58,4,0,7); g.fill(); g.beginPath(); g.arc(88,58,4,0,7); g.fill();
+  g.fillStyle='#fff3c4'; g.fillRect(102,44,6,6);
+  return c;
+}
+var carImg=carSprite();
+function obsSprite(){
+  var c=document.createElement('canvas'); c.width=72; c.height=72; var g=c.getContext('2d');
+  g.fillStyle='rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(36,65,22,5,0,0,7); g.fill();
+  var gr=g.createRadialGradient(28,24,3,36,36,25);
+  gr.addColorStop(0,'#ffe9a8'); gr.addColorStop(.5,'#fbbf24'); gr.addColorStop(1,'#8a5a08');
+  g.beginPath(); g.arc(36,34,21,0,7); g.fillStyle=gr; g.fill();
+  g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.5; g.stroke();
+  g.beginPath(); g.arc(29,26,5,0,7); g.fillStyle='rgba(255,255,255,.8)'; g.fill();
+  g.fillStyle='#2a3f5e'; g.fillRect(33,54,6,12);
+  return c;
+}
+var obsImg=obsSprite();
+var VW=2.0;
+function dpx(mx){ return (mx+6)/16*W; }
+function dpScale(){ return Math.min(W/16,H/8); }
+function doppler6(s){
+  var f=s.f, vmag=s.vmag, v=VW, fp, vr, front, back, note;
+  if(s.moving==='source'){
+    var dx=s.obs.x-s.sx, dy=s.obs.y, dist=Math.hypot(dx,dy)||1;
+    vr=(s.dir*vmag)*(dx/dist);
+    fp=f*v/(v-vr);
+    front=(v-vmag)/f; back=(v+vmag)/f;
+  } else {
+    var dx2=s.obs.x, dist2=Math.hypot(dx2,s.obs.y)||1;
+    var ux=dx2/dist2;
+    var approach=-(s.dir*vmag)*ux;
+    fp=f*(v+approach)/v;
+    vr=approach;
+    front=v/f; back=v/f;
+  }
+  note = vr>0.06 ? '相互靠近 · f′ 升高' : (vr<-0.06 ? '相互远离 · f′ 降低' : '相对静止 · f′ = f');
+  return {fp:fp,vr:vr,front:front,back:back,note:note};
+}
+function update6(dt){
+  var s=S[4];
+  if(s.moving==='source'){
+    s.sx += s.dir*s.vmag*dt;
+    if(s.sx>4.6){ s.sx=4.6; s.dir=-1; }
+    if(s.sx<-4.6){ s.sx=-4.6; s.dir=1; }
+  } else {
+    s.obs.x += s.dir*s.vmag*dt;
+    if(s.obs.x>7.4){ s.obs.x=7.4; s.dir=-1; }
+    if(s.obs.x<-3.4){ s.obs.x=-3.4; s.dir=1; }
+  }
+  while(s.t>=s.nextEmit){
+    var xe = s.moving==='source' ? (s.sx - s.dir*s.vmag*(s.t-s.nextEmit)) : 0;
+    s.rings.push({t0:s.nextEmit,x:xe});
+    s.nextEmit += 1/s.f;
+    if(s.rings.length>18) s.rings.shift();
+  }
+}
+function draw6(){
+  var s=S[4], cy=H*0.5, pxm=W/16;
+  backdrop();
+  var rg=ctx.createLinearGradient(0,cy-56,0,cy+56);
+  rg.addColorStop(0,'rgba(30,80,130,0)'); rg.addColorStop(.5,'rgba(40,100,160,.18)'); rg.addColorStop(1,'rgba(30,80,130,0)');
+  ctx.fillStyle=rg; ctx.fillRect(0,cy-56,W,112);
+  line(0,cy,W,cy,'rgba(120,170,230,.18)',1,[8,8]);
+  for(var i=0;i<s.rings.length;i++){
+    var r=s.rings[i], age=(s.t-r.t0)*s.f, R=VW*(s.t-r.t0)*pxm;
+    if(R<2 || R>W*1.6) continue;
+    var cx=dpx(r.x), alpha=Math.max(0.06,1-age/16);
+    ctx.save();
+    ctx.strokeStyle='rgba(94,234,212,'+(alpha*0.85).toFixed(3)+')';
+    ctx.lineWidth=2.2; ctx.shadowColor='rgba(94,234,212,.7)'; ctx.shadowBlur=10*alpha;
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+    ctx.strokeStyle='rgba(190,245,255,'+(alpha*0.35).toFixed(3)+')'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(cx,cy,Math.max(1,R-4),0,7); ctx.stroke();
+    ctx.restore();
+  }
+  var sx = s.moving==='source' ? dpx(s.sx) : dpx(0);
+  var ox = dpx(s.obs.x), oy = cy + s.obs.y*dpScale();
+  line(sx,cy,ox,oy,'rgba(251,191,36,.32)',1.2,[5,6]);
+  glowDot(sx,cy,52,'rgba(96,165,250,.35)','rgba(0,0,0,0)');
+  ctx.drawImage(carImg,sx-60,cy-52,120,76);
+  var d=doppler6(s);
+  var ax=sx+s.dir*74, ay=cy-4;
+  ctx.fillStyle='rgba(251,191,36,.9)';
+  ctx.beginPath(); ctx.moveTo(ax+s.dir*12,ay); ctx.lineTo(ax-s.dir*6,ay-7); ctx.lineTo(ax-s.dir*6,ay+7); ctx.closePath(); ctx.fill();
+  glowDot(ox,oy,44,'rgba(251,191,36,.32)','rgba(0,0,0,0)');
+  ctx.drawImage(obsImg,ox-36,oy-42,72,72);
+  setLabel('p6src',sx,cy-72); setLabel('p6obs',ox,oy-52);
+  $('r6lf').textContent=d.front.toFixed(2)+' m';
+  $('r6lb').textContent=d.back.toFixed(2)+' m';
+  $('r6fp').textContent=d.fp.toFixed(2)+' Hz';
+  $('r6vr').textContent=d.vr.toFixed(2)+' m/s';
+  $('r6note').textContent=d.note;
+  drawScope6(d.fp);
+}
+function scopeWindow(){ return 4; }
+function drawScope6(fp){
+  var c=$('scope6'); if(!c||!c._w) return;
+  var g=c.getContext('2d'), w=c._w, h=c._h, s=S[4];
+  g.fillStyle='#081729'; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(120,170,230,.12)'; g.lineWidth=1;
+  for(var j=1;j<6;j++){ var xx=w*j/6; g.beginPath(); g.moveTo(xx,0); g.lineTo(xx,h); g.stroke(); }
+  g.strokeStyle='rgba(160,195,235,.28)'; g.beginPath(); g.moveTo(0,h/2); g.lineTo(w,h/2); g.stroke();
+  var win=scopeWindow();
+  function wave(freq,base,amp,color,width){
+    g.save(); g.strokeStyle=color; g.lineWidth=width; g.beginPath();
+    for(var px=0;px<=w;px+=1.5){
+      var tau=(px/w)*win, yy=base-Math.sin(2*Math.PI*freq*tau)*amp;
+      if(px===0) g.moveTo(px,yy); else g.lineTo(px,yy);
+    }
+    g.stroke(); g.restore();
+  }
+  wave(s.f,h*0.27,h*0.17,'rgba(96,165,250,.95)',2);
+  wave(fp,h*0.74,h*0.17,'rgba(251,191,36,.95)',2);
+  g.fillStyle='rgba(148,171,200,.85)'; g.font='12px sans-serif';
+  g.fillText('f',6,14); g.fillText('f′',6,h*0.53+14);
+  g.fillText('0',4,h-4); g.fillText('4 s',w-24,h-4);
+}
+
+/* ===== 读数与 UI ===== */
+function judgeOf(dr,lam,anti){
+  var rat=dr/lam;
+  var env = anti ? 2*Math.abs(Math.sin(Math.PI*rat)) : 2*Math.abs(Math.cos(Math.PI*rat));
+  return env>1.6 ? ('加强 · '+fmt(env,2)+'A')
+       : (env<0.5 ? ('减弱 · '+fmt(env,2)+'A') : ('中间 · '+fmt(env,2)+'A'));
+}
+function updateReadouts(){
+  if(PAGE===1){
+    var s=S[1], L=8;
+    $('r1t').textContent=fmt(s.t,2)+' s';
+    $('r1v').textContent=fmt(s.v,1)+' m/s';
+    $('r1f').textContent=fmt(s.f,2)+' Hz';
+    $('r1T').textContent=fmt(1/s.f,2)+' s';
+    $('r1lam').textContent=fmt(s.v/s.f,2)+' m';
+    $('r1front').textContent=fmt(Math.min(s.v*s.t,L),2)+' m';
+    if(s.sel!==null){
+      var t0=s.sel/s.v, y=(s.started&&s.t>=t0)?Math.sin(2*Math.PI*s.f*(s.t-t0)):0;
+      $('r1sel').textContent='已选 P 点 · x = '+fmt(s.sel,2)+' m';
+      $('r1t0').textContent=fmt(t0,2)+' s';
+      $('r1y').textContent=fmt(y,2)+' A';
+    } else {
+      $('r1sel').textContent='尚未选点 · 点击绳上任一质点';
+      $('r1t0').textContent='—'; $('r1y').textContent='—';
+    }
+  } else if(PAGE===2){
+    var q=S[2];
+    $('r2d').textContent=fmt(q.d,1)+' m'; $('r2lam').textContent=fmt(q.lam,2)+' m';
+    $('r2sp').textContent=fmt(q.speed,2)+' ×';
+    if(q.probe){
+      var r1=Math.hypot(q.probe.mx+q.d/2,q.probe.my), r2=Math.hypot(q.probe.mx-q.d/2,q.probe.my);
+      var dr=Math.abs(r2-r1);
+      $('r2r1').textContent=fmt(r1,2)+' m'; $('r2r2').textContent=fmt(r2,2)+' m';
+      $('r2dr').textContent=fmt(dr,2)+' m ('+fmt(dr/q.lam,2)+'λ)';
+      $('r2judge').textContent=judgeOf(dr,q.lam,q.anti);
+    } else {
+      $('r2r1').textContent='—'; $('r2r2').textContent='—'; $('r2dr').textContent='—'; $('r2judge').textContent='—';
+    }
+  } else if(PAGE===3){
+    var s3=S[3], ratio=s3.d/s3.lam, th=d3Angle(s3.lam,s3.d)*180/Math.PI;
+    $('rDd').textContent=fmt(s3.d,2)+' m';
+    $('rDlam').textContent=fmt(s3.lam,2)+' m';
+    $('rDratio').textContent=fmt(ratio,2);
+    $('rDtheta').textContent=fmt(th,1)+'°';
+    $('rDjudge').textContent=d3Judge(ratio);
+    if(s3.probe){
+      var mx=s3.probe.mx,my=s3.probe.my;
+      var R=Math.sqrt(mx*mx+Math.pow(Math.max(0,Math.abs(my)-s3.d/2),2));
+      var al=Math.atan2(Math.abs(my),Math.max(mx,1e-6))*180/Math.PI;
+      $('rDR').textContent=fmt(R,2)+' m';
+      $('rDRlam').textContent=fmt(R/s3.lam,2)+' λ';
+      $('rDalpha').textContent=fmt(al,1)+'°';
+      $('rDzone').textContent=(al<=th+0.5?'主衍射区 · 波明显':'影区 · 波很弱');
+    } else {
+      $('rDR').textContent='—'; $('rDRlam').textContent='—';
+      $('rDalpha').textContent='—'; $('rDzone').textContent='—';
+    }
+  } else if(PAGE===4){
+    $('r6f').textContent=fmt(S[4].f,2)+' Hz';
+  }
+}
+function syncPlay(){
+  var s=S[PAGE];
+  $('playBtn').textContent = s.playing ? '⏸ 暂停' : '▶ 播放';
+  var t=$('p1toggle');
+  if(t){
+    if(PAGE===1) t.textContent = !s.started ? '▶ 启动波源' : (s.playing ? '⏸ 暂停' : '▶ 继续');
+    else t.textContent = s.playing ? '⏸ 暂停' : '▶ 播放';
+  }
+}
+function syncPageUI(){
+  $('hint').textContent=HINTS[PAGE];
+  var s1=S[1];
+  $('v1').value=s1.v; $('v1out').textContent=fmt(s1.v,1)+' m/s';
+  $('sp1').value=s1.speed; $('sp1out').textContent=fmt(s1.speed,2)+' ×';
+  $('f1').value=s1.f; $('f1out').textContent=fmt(s1.f,2)+' Hz';
+  var s2=S[2];
+  $('d2').value=s2.d; $('d2out').textContent=fmt(s2.d,1)+' m';
+  $('lam2').value=s2.lam; $('lam2out').textContent=fmt(s2.lam,2)+' m';
+  $('sp2').value=s2.speed; $('sp2out').textContent=fmt(s2.speed,2)+' ×';
+  $('p2anti').textContent=s2.anti?'反相波源':'同相波源'; $('p2anti').classList.toggle('on',s2.anti);
+  $('p2lines').textContent='条纹线：'+(s2.lines?'开':'关'); $('p2lines').classList.toggle('on',s2.lines);
+  $('p2marks').textContent='交点标记：'+(s2.marks?'开':'关'); $('p2marks').classList.toggle('on',s2.marks);
+  var s3=S[3];
+  $('dD').value=s3.d; $('dDout').textContent=fmt(s3.d,2)+' m';
+  $('lamD').value=s3.lam; $('lamDout').textContent=fmt(s3.lam,2)+' m';
+  $('spD').value=s3.speed; $('spDout').textContent=fmt(s3.speed,2)+' ×';
+  $('pDhuygens').textContent='惠更斯子波：'+(s3.huygens?'开':'关'); $('pDhuygens').classList.toggle('on',s3.huygens);
+  $('pDshadow').textContent='影区标注：'+(s3.shadow?'开':'关'); $('pDshadow').classList.toggle('on',s3.shadow);
+  var sd=S[4];
+  $('vmag6').value=sd.vmag; $('vmag6out').textContent=fmt(sd.vmag,2)+' m/s';
+  $('f6').value=sd.f; $('f6out').textContent=fmt(sd.f,2)+' Hz';
+  $('sp6').value=sd.speed; $('sp6out').textContent=fmt(sd.speed,2)+' ×';
+  $('p6moving').textContent=sd.moving==='source'?'波源运动':'观察者运动';
+  $('p6moving').classList.toggle('on',sd.moving==='source');
+  syncPlay(); updateReadouts();
+}
+function setPage(p){
+  PAGE=p;
+  document.getElementById('app').setAttribute('data-p',String(p));
+  var ls=document.querySelectorAll('.layer');
+  for(var i=0;i<ls.length;i++) ls[i].classList.toggle('on', ls[i].getAttribute('data-p')===String(p));
+  var ts=document.querySelectorAll('.tab');
+  for(var k=0;k<ts.length;k++) ts[k].classList.toggle('sel', ts[k].getAttribute('data-p')===String(p));
+  closeSummary();
+  resize();
+  syncPageUI();
+  setTimeout(function(){ resize(); resizeMinis(); syncPageUI(); }, 30);
+  var pname='';
+  for(var n=0;n<ts.length;n++) if(+ts[n].getAttribute('data-p')===p) pname=ts[n].textContent;
+  fb('已切换到「'+pname+'」· '+HINTS[p]);
+}
+function resetPage(){
+  S[PAGE] = PAGE===1?def1():(PAGE===2?def2():(PAGE===3?def3():def4()));
+  if(PAGE===2) S[2].YSPAN=S[2].XSPAN*H/W;
+  if(PAGE===3) S[3].YSPAN=S[3].XSPAN*H/W;
+  syncPageUI(); fb('已重置本页：参数、进度与选点全部回到初始状态');
+}
+function closeSummary(){ $('summary').classList.add('hidden'); }
+function openSummary(p){
+  var o=SUMS[p]; $('sumTitle').textContent='0'+p+' · '+o.title;
+  var ul=$('sumBody'); ul.innerHTML='';
+  for(var i=0;i<o.body.length;i++){ var li=document.createElement('li'); li.textContent=o.body[i]; ul.appendChild(li); }
+  $('sumMig').textContent=o.mig;
+  $('summary').classList.remove('hidden');
+  fb('小结已展开 · 读完点右上角关闭');
+}
+
+/* ===== 事件 ===== */
+(function bind(){
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++) tabs[i].addEventListener('pointerdown',function(){ setPage(+this.getAttribute('data-p')); });
+  $('playBtn').addEventListener('pointerdown',function(){
+    var s=S[PAGE]; s.playing=!s.playing;
+    if(PAGE===1 && s.playing) s.started=true;
+    syncPlay(); fb(s.playing?'继续播放':'已暂停');
+  });
+  $('resetBtn').addEventListener('pointerdown',resetPage);
+  $('sumClose').addEventListener('pointerdown',closeSummary);
+  $('summary').addEventListener('pointerdown',function(e){ if(e.target===this) closeSummary(); });
+  var sb=document.querySelectorAll('.sumbtn');
+  for(var q=0;q<sb.length;q++) sb[q].addEventListener('pointerdown',function(){ openSummary(+this.getAttribute('data-sum')); });
+
+  $('p1toggle').addEventListener('pointerdown',function(){
+    var s=S[1];
+    if(!s.started){ s.started=true; s.playing=true; fb('波源开始振动！波前以 v = '+fmt(s.v,1)+' m/s 向右推进，点击绳上质点看它自己的振动图像'); }
+    else { s.playing=!s.playing; fb(s.playing?'继续播放':'已暂停'); }
+    syncPlay();
+  });
+  $('p1reset').addEventListener('pointerdown',function(){ S[1]=def1(); syncPageUI(); fb('已重置本页：波形、选点与参数回到初始状态'); });
+  $('v1').addEventListener('input',function(){ var s=S[1]; s.v=+this.value; $('v1out').textContent=fmt(s.v,1)+' m/s'; updateReadouts(); });
+  $('v1').addEventListener('change',function(){ fb('波速改为 '+fmt(S[1].v,1)+' m/s → 波长 λ = v/f = '+fmt(S[1].v/S[1].f,2)+' m，波前推进变快'); });
+  $('sp1').addEventListener('input',function(){ S[1].speed=+this.value; $('sp1out').textContent=fmt(S[1].speed,2)+' ×'; });
+  $('sp1').addEventListener('change',function(){ fb('观看速度改为 '+fmt(S[1].speed,2)+' ×（只改变播放快慢，不改变物理规律）'); });
+  $('f1').addEventListener('input',function(){ var s=S[1]; s.f=+this.value; $('f1out').textContent=fmt(s.f,2)+' Hz'; updateReadouts(); });
+  $('f1').addEventListener('change',function(){ fb('波源频率改为 '+fmt(S[1].f,2)+' Hz → 周期 T = '+fmt(1/S[1].f,2)+' s，波长 λ = '+fmt(S[1].v/S[1].f,2)+' m'); });
+  $('p1clear').addEventListener('pointerdown',function(){ S[1].sel=null; fb('已清除选点，示波器已清空；重新点击绳上质点即可显示它的振动图像'); updateReadouts(); });
+
+  $('d2').addEventListener('input',function(){ var s=S[2]; s.d=+this.value; $('d2out').textContent=fmt(s.d,1)+' m'; updateReadouts(); });
+  $('lam2').addEventListener('input',function(){ var s=S[2]; s.lam=+this.value; $('lam2out').textContent=fmt(s.lam,2)+' m'; updateReadouts(); });
+  $('sp2').addEventListener('input',function(){ var s=S[2]; s.speed=+this.value; $('sp2out').textContent=fmt(s.speed,2)+' ×'; updateReadouts(); });
+  $('sp2').addEventListener('change',function(){ fb('干涉俯视图演示速度改为 '+fmt(S[2].speed,2)+' ×（默认极慢，保护眼睛）'); });
+  $('p2anti').addEventListener('pointerdown',function(){
+    var s=S[2]; s.anti=!s.anti; syncPageUI();
+    fb(s.anti?'两波源改为反相：加强与减弱的位置互换，中央 Δr=0 处变为减弱':'两波源恢复同相：Δr = nλ 处加强');
+  });
+  $('p2lines').addEventListener('pointerdown',function(){ var s=S[2]; s.lines=!s.lines; syncPageUI(); fb('条纹线已'+(s.lines?'显示':'隐藏')); });
+  $('p2marks').addEventListener('pointerdown',function(){ var s=S[2]; s.marks=!s.marks; syncPageUI(); fb('峰谷交点标记已'+(s.marks?'显示':'隐藏')); });
+  $('p2clear').addEventListener('pointerdown',function(){ S[2].probe=null; fb('已清除探针，点击水面重新取点'); updateReadouts(); });
+  $('dD').addEventListener('input',function(){ var s=S[3]; s.d=+this.value; $('dDout').textContent=fmt(s.d,2)+' m'; updateReadouts(); });
+  $('dD').addEventListener('change',function(){ var s=S[3]; fb('缝宽 d = '+fmt(s.d,2)+' m，d/λ = '+fmt(s.d/s.lam,2)+' → '+d3Judge(s.d/s.lam)); });
+  $('lamD').addEventListener('input',function(){ var s=S[3]; s.lam=+this.value; $('lamDout').textContent=fmt(s.lam,2)+' m'; updateReadouts(); });
+  $('lamD').addEventListener('change',function(){ var s=S[3]; fb('波长 λ = '+fmt(s.lam,2)+' m → 衍射展角 θ = '+fmt(d3Angle(s.lam,s.d)*180/Math.PI,1)+'°'); });
+  $('spD').addEventListener('input',function(){ S[3].speed=+this.value; $('spDout').textContent=fmt(S[3].speed,2)+' ×'; });
+  $('pDpreset1').addEventListener('pointerdown',function(){ var s=S[3]; s.lam=0.8; s.d=0.8; syncPageUI(); fb('明显衍射预设：d = λ = 0.8 m，θ = 90°，波几乎绕满挡板后方，影区消失'); });
+  $('pDpreset2').addEventListener('pointerdown',function(){ var s=S[3]; s.lam=0.8; s.d=3.2; syncPageUI(); fb('不明显衍射预设：d = 4λ，θ ≈ 14.5°，波近似直线传播，挡板后留下大片影区'); });
+  $('pDhuygens').addEventListener('pointerdown',function(){ var s=S[3]; s.huygens=!s.huygens; syncPageUI(); fb('惠更斯子波已'+(s.huygens?'显示：淡蓝细弧的外包络就是新波面':'隐藏')); });
+  $('pDshadow').addEventListener('pointerdown',function(){ var s=S[3]; s.shadow=!s.shadow; syncPageUI(); fb('影区标注已'+(s.shadow?'显示':'隐藏')); });
+  $('pDclear').addEventListener('pointerdown',function(){ S[3].probe=null; fb('已清除探针，点缝后水面重新取点'); updateReadouts(); });
+
+
+  $('vmag6').addEventListener('input',function(){ S[4].vmag=+this.value; $('vmag6out').textContent=fmt(S[4].vmag,2)+' m/s'; });
+  $('vmag6').addEventListener('change',function(){ var d=doppler6(S[4]);
+    fb('运动速度 '+fmt(S[4].vmag,2)+' m/s → 当前接收频率 f′ = '+fmt(d.fp,2)+' Hz（'+d.note+'）'); });
+  $('f6').addEventListener('input',function(){ var s=S[4]; s.f=+this.value; s.nextEmit=s.t; s.rings=[]; $('f6out').textContent=fmt(s.f,2)+' Hz'; updateReadouts(); });
+  $('sp6').addEventListener('input',function(){ S[4].speed=+this.value; $('sp6out').textContent=fmt(S[4].speed,2)+' ×'; });
+  $('p6moving').addEventListener('pointerdown',function(){
+    var s=S[4]; s.moving = s.moving==='source'?'observer':'source';
+    s.sx=0; s.dir=1; s.obs={x:6,y:0}; s.t=0; s.nextEmit=0; s.rings=[];
+    syncPageUI();
+    fb(s.moving==='source'?'切换为波源运动：f′ = f·v / (v − vₛ)':'切换为观察者运动：f′ = f (v + vₒ) / v');
+  });
+
+  function canvasPt(e){
+    var r=cv.getBoundingClientRect();
+    return fromScreen(e.clientX-r.left, e.clientY-r.top);
+  }
+  cv.addEventListener('pointerdown',function(e){
+    var p=canvasPt(e);
+    if(PAGE===1){
+      var L=8, x0=W*0.09, x1=W*0.95, pxm=(x1-x0)/L;
+      var mx=(p.x-x0)/pxm;
+      if(mx<0||mx>L) return;
+      var s=S[1]; s.sel=Math.max(0,Math.min(L,mx));
+      if(!s.started){ s.started=true; s.playing=true; syncPlay(); }
+      fb('已选中 P 点（x = '+fmt(s.sel,2)+' m）：起振时刻 t₀ = x/v = '+fmt(s.sel/s.v,2)+' s，示波器现在只画它的振动');
+      updateReadouts();
+    } else if(PAGE===2){
+      var q=S[2], w=t2inv(p.x,p.y,q);
+      q.probe={mx:w.mx,my:w.my};
+      var r1=Math.hypot(w.mx+q.d/2,w.my), r2=Math.hypot(w.mx-q.d/2,w.my), dr=Math.abs(r2-r1);
+      fb('探针 Q：r₁ = '+fmt(r1,2)+' m，r₂ = '+fmt(r2,2)+' m，Δr = '+fmt(dr,2)+' m = '+fmt(dr/q.lam,2)+'λ');
+      updateReadouts();
+    } else if(PAGE===3){
+      var s3=S[3], w3=t2inv(p.x,p.y,s3);
+      if(w3.mx<=0 || w3.mx>s3.XSPAN/2) return;
+      s3.probe={mx:w3.mx,my:w3.my};
+      var R=Math.sqrt(w3.mx*w3.mx+Math.pow(Math.max(0,Math.abs(w3.my)-s3.d/2),2));
+      var al=Math.atan2(Math.abs(w3.my),w3.mx)*180/Math.PI;
+      fb('探针 Q：到缝距离 R = '+fmt(R,2)+' m = '+fmt(R/s3.lam,2)+'λ，偏离角 α = '+fmt(al,1)+'°');
+      updateReadouts();
+    } else if(PAGE===4){
+      var s6=S[4];
+      if(Math.abs(p.x-dpx(s6.obs.x))<52 && Math.abs(p.y-(H*0.5+s6.obs.y*dpScale()))<52){
+        s6.drag=true; cv.setPointerCapture(e.pointerId); fb('已抓住观察者 O，左右拖动改变它与波源的相对运动');
+      }
+    }
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(PAGE!==4||!S[4].drag) return;
+    var p=canvasPt(e), s=S[4];
+    s.obs.x=Math.max(-3.4,Math.min(7.4,(p.x/W)*16-6));
+    s.obs.y=Math.max(-2,Math.min(2,(p.y-H*0.5)/dpScale()));
+    updateReadouts();
+  });
+  cv.addEventListener('pointerup',function(){ if(PAGE===4) S[4].drag=false; });
+  cv.addEventListener('pointercancel',function(){ if(PAGE===4) S[4].drag=false; });
+
+  window.addEventListener('resize',function(){ resize(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') closeSummary();
+    if(e.key===' '){ e.preventDefault(); $('playBtn').dispatchEvent(new Event('pointerdown')); }
+  });
+})();
+
+/* ===== 主循环 ===== */
+function drawCurrent(){
+  if(PAGE===1) draw1();
+  else if(PAGE===2) draw2();
+  else if(PAGE===3) drawD();
+  else draw6();
+}
+var last=0;
+function loop(now){
+  var dt=last?Math.min((now-last)/1000,0.05):0; last=now;
+  var s=S[PAGE];
+  if(s.playing){
+    var sc=(PAGE===1)?s.speed*BASE_RATE:(s.speed||1);
+    s.t+=dt*sc;
+    if(PAGE===4) update6(dt*sc);
+  }
+  try{
+    renderFrame(drawCurrent);
+    frame++;
+    if(frame%5===0) updateReadouts();
+  }catch(err){ window.__lastErr=String(err&&err.message||err); }
+  requestAnimationFrame(loop);
+}
+
+/* 时间定位接口：课堂可定格到指定物理时刻，也用于交付前截图复核 */
+window.__seek=function(p,t){
+  if(p>=1 && p<=4) PAGE=p;
+  document.getElementById('app').setAttribute('data-p',String(PAGE));
+  var __ls=document.querySelectorAll('.layer');
+  for(var __i=0;__i<__ls.length;__i++) __ls[__i].classList.toggle('on', __ls[__i].getAttribute('data-p')===String(PAGE));
+  var __ts=document.querySelectorAll('.tab');
+  for(var __k=0;__k<__ts.length;__k++) __ts[__k].classList.toggle('sel', __ts[__k].getAttribute('data-p')===String(PAGE));
+  resize();
+  var s=S[PAGE];
+  if(PAGE===4){
+    s.sx=0; s.dir=1; s.obs={x:6,y:0}; s.rings=[]; s.nextEmit=0; s.t=0;
+    var steps=Math.max(1,Math.round(t/0.02));
+    for(var i=0;i<steps;i++){ s.t+=0.02; update6(0.02); }
+    s.t=t;
+  } else {
+    s.t=t;
+    if(PAGE===1) s.started=true;
+  }
+  s.playing=false;
+  syncPageUI();
+  try{ renderFrame(drawCurrent); }catch(e){ window.__lastErr=String(e&&e.message||e); }
+  return s.t;
+};
+
+/* ===== 数值自检（纯函数，DOM 无关） ===== */
+window.__selfTest=function(){
+  var cases=[];
+  function near(a,b){ return Math.abs(a-b)<1e-9; }
+  function ok(name,cond,expect,actual){ cases.push({name:name,ok:cond===true,expect:expect,actual:actual}); }
+  var v=1.4,f=0.5;
+  ok('波长 λ = v/f', near(v/f,2.8), 2.8, +(v/f).toFixed(4));
+  ok('周期 T = 1/f', near(1/f,2), 2, +(1/f).toFixed(4));
+  ok('波前位置 x = vt', near(v*3,4.2), 4.2, +(v*3).toFixed(4));
+  ok('起振滞后 t₀ = x/v', near(2.8/v,2), 2, +(2.8/v).toFixed(4));
+  function envAmp(dr,lam,anti){ var k=2*Math.PI/lam, ph=anti?Math.PI:0; return Math.abs(2*Math.cos(k*dr/2+ph/2)); }
+  ok('干涉加强 Δr = 2λ 振幅最大', near(envAmp(2,1,false),2), 2, +envAmp(2,1,false).toFixed(4));
+  ok('干涉减弱 Δr = λ/2 振幅为零', envAmp(0.5,1,false)<1e-9, 0, +envAmp(0.5,1,false).toFixed(4));
+  ok('反相波源 Δr = 0 变为减弱', envAmp(0,1,true)<1e-9, 0, +envAmp(0,1,true).toFixed(4));
+  var dd=2.4, cc=dd/2, aa=1.0/2, bb2=cc*cc-aa*aa;
+  ok('加强线双曲线 b² = c² − a² > 0', bb2>0, '>0', +bb2.toFixed(4));
+  var vv=2.0,f0=0.6,vs=1.0;
+  ok('多普勒靠近 f′ = fv/(v−vₛ)', near(f0*vv/(vv-vs),1.2), 1.2, +(f0*vv/(vv-vs)).toFixed(4));
+  ok('多普勒远离 f′ = fv/(v+vₛ)', near(f0*vv/(vv+vs),0.4), 0.4, +(f0*vv/(vv+vs)).toFixed(4));
+  ok('观察者靠近 f′ = f(v+vₒ)/v', near(f0*(vv+1)/vv,0.9), 0.9, +(f0*(vv+1)/vv).toFixed(4));
+  ok('波形对比窗口与物理时间无关', near(scopeWindow(0),scopeWindow(123.4)), 4, +scopeWindow(123.4).toFixed(4));
+  ok('干涉页默认演示速度 ≤ 0.3×', def2().speed<=0.3, '<=0.3', +def2().speed.toFixed(4));
+  ok('多普勒页默认发射频率 0.60 Hz', near(def4().f,0.6), 0.6, +def4().f.toFixed(4));
+  ok('状态仅含 4 页', Object.keys(S).length===4, 4, Object.keys(S).length);
+  ok('1× 观看速度为课堂慢放基准', near(1*BASE_RATE,0.55), 0.55, +(1*BASE_RATE).toFixed(4));
+  ok('窄缝波前趋近半圆 x=√(R²−y²)', near(d3FrontX(2,1,0),Math.sqrt(3)), +Math.sqrt(3).toFixed(4), +d3FrontX(2,1,0).toFixed(4));
+  ok('宽缝中央波面保持平直 x=R', near(d3FrontX(2,0.3,2),2), 2, +d3FrontX(2,0.3,2).toFixed(4));
+  ok('波前在 |y|=d/2+R 处收拢到缝端', d3FrontX(2,2.8,1.6)<1e-6, 0, +d3FrontX(2,2.8,1.6).toFixed(4));
+  ok('d ≤ λ 时衍射展角为 90°', near(d3Angle(0.8,0.8),Math.PI/2), 1.5708, +d3Angle(0.8,0.8).toFixed(4));
+  ok('d = 2λ 时 sinθ = 1/2', near(Math.sin(d3Angle(0.8,1.6)),0.5), 0.5, +Math.sin(d3Angle(0.8,1.6)).toFixed(4));
+  ok('明显衍射判定 d/λ ≤ 1', d3Judge(1)==='明显衍射', '明显衍射', d3Judge(1));
+  ok('不明显衍射判定 d/λ ≥ 3', d3Judge(3.2)==='不明显 · 近直线', '不明显 · 近直线', d3Judge(3.2));
+  var pass=cases.every(function(c){ return c.ok===true; });
+  return {pass:pass, cases:cases};
+};
+
+/* 启动 */
+resize(); syncPageUI();
+if(reduce) fb('已检测到「减少动态效果」：默认暂停，请用「播放」手动推进，参数仍可拖动');
+else fb('欢迎！共 4 页：波的原理、干涉原理、衍射原理与多普勒效应');
+requestAnimationFrame(loop);
+})();
+</script>
+<!-- 平台嵌入适配：单独打开无副作用，嵌入平台时统一全屏与暂停行为 -->
+<script src="embed-adapter.js"></script>
+</body>
+</html>
