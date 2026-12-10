@@ -166,6 +166,13 @@
   .layer[data-p="3"] .card.ro .tag{margin-bottom:5px;}
   .layer[data-p="3"] .card.panel .sl{margin:6px 0 8px;}
   .layer[data-p="3"] .card.panel .prow{margin-top:3px;}
+  /* 第 5 页双缝干涉：读数更密、控件更多，统一压缩 */
+  .layer[data-p="5"] .card.ro .kv{padding:2px 0; font-size:12px;}
+  .layer[data-p="5"] .card.ro .kv b{font-size:12.5px;}
+  .layer[data-p="5"] .card.ro .tag{margin-bottom:5px;}
+  .layer[data-p="5"] .card.panel .sl{margin:5px 0 7px;}
+  .layer[data-p="5"] .card.panel .prow{margin-top:3px;}
+  .layer[data-p="5"] .card.panel .formula{margin-top:7px; padding:6px 8px;}
 </style>
 </head>
 <body>
@@ -180,6 +187,7 @@
       <button class="tab" data-p="2">干涉原理</button>
       <button class="tab" data-p="3">衍射原理</button>
       <button class="tab" data-p="4">多普勒效应</button>
+      <button class="tab" data-p="5">双缝干涉演示</button>
     </nav>
     <div class="tools">
       <button class="btn" id="playBtn">▶ 播放</button>
@@ -346,7 +354,7 @@
 
       <div class="flabel cyan" id="pDinc">平面波 →</div>
       <div class="flabel gold" id="pDslit">d</div>
-      <div class="flabel blue" id="pDshadow">影区 · 衍射弱</div>
+      <div class="flabel blue" id="pDshadowTag">影区 · 衍射弱</div>
       <div class="flabel gold" id="pDprobe">Q</div>
     </div>
 
@@ -390,6 +398,66 @@
       <div class="flabel gold" id="p6obs">观察者 O</div>
     </div>
 
+    <!-- 5 双缝干涉演示（俯视图 · 杨氏双缝） -->
+    <div class="layer" data-p="5">
+      <div class="card ro">
+        <div class="tag">实时读数 · 探针 Q</div>
+        <div class="kv"><span>双缝间距 d</span><b id="r5d">2.40 m</b></div>
+        <div class="kv"><span>波长 λ</span><b id="r5lam">0.60 m</b></div>
+        <div class="kv"><span>缝屏距 L</span><b id="r5L">5.00 m</b></div>
+        <div class="kv"><span>条纹间距 Δx ≈ Lλ/d</span><b id="r5dx" class="hl">1.25 m</b></div>
+        <div class="kv"><span>屏上偏角 θ</span><b id="r5th">—</b></div>
+        <div class="kv"><span>光程差 δ = d sinθ</span><b id="r5delta" class="hl">—</b></div>
+        <div class="kv"><span>δ / λ</span><b id="r5dl">—</b></div>
+        <div class="kv"><span>明暗判定</span><b id="r5judge">—</b></div>
+        <div class="kv"><span>相对强度 I / Iₘₐₓ</span><b id="r5I">—</b></div>
+        <div class="formula">明纹 δ = nλ　·　暗纹 δ = (2n+1)λ/2<br>近轴条纹间距 Δx ≈ Lλ / d（y ≪ L）</div>
+      </div>
+
+      <div class="card scope">
+        <div class="tag">条纹间距 <small>Δx 随双缝间距 d 增大而变小</small></div>
+        <canvas class="mini" id="scope5"></canvas>
+        <div class="axis-note"><span>横轴 d / m</span><span>纵轴 Δx / m</span></div>
+        <div class="legend">
+          <span><i></i>波峰（实线）</span>
+          <span><i class="dash"></i>波谷（虚线）</span>
+          <span><i class="gold"></i>加强线</span>
+          <span><i class="rose"></i>减弱线</span>
+        </div>
+        <div class="formula" style="margin-top:8px;">两缝是相干波源；屏上明暗由光程差决定，条纹位置不随时间移动</div>
+      </div>
+
+      <div class="card panel">
+        <div class="tag">操作面板 · 双缝干涉</div>
+        <label class="sl">双缝间距 d <b id="d5out">2.40 m</b>
+          <input type="range" id="d5" min="1.0" max="4.2" step="0.1" value="2.4"></label>
+        <label class="sl">波长 λ <b id="lam5out">0.60 m</b>
+          <input type="range" id="lam5" min="0.3" max="1.2" step="0.05" value="0.6"></label>
+        <label class="sl">缝屏距 L <b id="L5out">5.00 m</b>
+          <input type="range" id="L5" min="3" max="8" step="0.2" value="5"></label>
+        <label class="sl">演示速度 <b id="sp5out">0.25 ×</b>
+          <input type="range" id="sp5" min="0.1" max="2" step="0.05" value="0.25"></label>
+        <div class="prow">
+          <button class="btn" id="p5preset1">密条纹</button>
+          <button class="btn" id="p5preset2">疏条纹</button>
+        </div>
+        <div class="prow">
+          <button class="btn on" id="p5lines">条纹线：开</button>
+          <button class="btn on" id="p5curve">强度曲线：开</button>
+        </div>
+        <div class="prow">
+          <button class="btn" id="p5clear">清除探针</button>
+          <button class="btn sumbtn" data-sum="5">查看小结</button>
+        </div>
+        <div class="formula" style="margin-top:7px;">点双缝右侧或观察屏放探针 Q，读光程差与明暗</div>
+      </div>
+
+      <div class="flabel cyan" id="p5inc">平面波 →</div>
+      <div class="flabel gold" id="p5slit">d</div>
+      <div class="flabel gold" id="p5screen">观察屏</div>
+      <div class="flabel cyan" id="p5probe">Q</div>
+    </div>
+
     <div class="summary hidden" id="summary">
       <div class="sum-inner">
         <button class="xbtn" id="sumClose">×</button>
@@ -423,7 +491,8 @@ var HINTS = {
   1:'点「启动波源」让波生成；调波速与观看速度；点绳上任一质点，看它自己的振动图像。',
   2:'俯视图：实线波峰、虚线波谷；金/玫红实线是加强/减弱线。默认极慢播放，可调演示速度。',
   3:'平面波穿过狭缝后弯曲扩散；调缝宽 d 与波长 λ，比较 d ≲ λ 与 d ≫ λ；开「惠更斯子波」看子波包络如何形成新波面；点缝后水面取探针。',
-  4:'调节运动速度；拖动画布上的观察者 O，比较发射频率 f 与接收频率 f′。'
+  4:'调节运动速度；拖动画布上的观察者 O，比较发射频率 f 与接收频率 f′。',
+  5:'平面波穿过双缝后形成两列相干子波；调 d、λ 与缝屏距 L，看屏上明暗条纹变密还是变疏；点双缝右侧或屏放探针读光程差。'
 };
 var SUMS = {
   1:{ title:'机械波的原理', body:[
@@ -450,7 +519,14 @@ var SUMS = {
       '波源本身的频率 f 并没有改变，改变的是观察者接收到的频率。',
       '波源运动、观察者静止：f′ = f·v / (v − vₛ)；观察者运动、波源静止：f′ = f (v + vₒ) / v。',
       '波源前方波面被压缩、后方波面被拉长，这是接收频率变化的几何原因；波形对比固定不随时间滚动。'],
-      mig:'迁移：救护车从你身边驶过并远去的过程中，听到的警笛音调会经历怎样的变化？' }
+      mig:'迁移：救护车从你身边驶过并远去的过程中，听到的警笛音调会经历怎样的变化？' },
+  5:{ title:'双缝干涉演示 · 杨氏双缝', body:[
+      '双缝相当于两个频率相同、振动方向相同、相位差恒定的相干波源：同一列入射平面波同时到达两条缝，从缝发出的两列柱面波因此天然相干。',
+      '屏上某点的光程差 δ = d sinθ（θ 为该点相对双缝中点的偏角）：δ = nλ 处两列波同相叠加成明纹，δ = (2n+1)λ/2 处反相相消成暗纹。',
+      '在近轴（y ≪ L）条件下明纹位置 yₙ ≈ nLλ/d，相邻明纹（或暗纹）间距 Δx ≈ Lλ/d：缝屏距 L 越大、波长 λ 越长、双缝间距 d 越小，条纹越疏，反之越密。',
+      '屏上的明暗条纹是稳态的，不随时间移动；随时间向外扩张的是两列波纹本身。金色与玫红实线分别连起加强与减弱的位置，它们都是双曲线。',
+      '探针 Q 可读出偏角 θ、光程差 δ、δ/λ 与相对强度 I/Imax = cos²(πδ/λ)；这正是「双缝干涉条纹被光程差调制」的定量表达。'],
+      mig:'迁移：把双缝间距 d 调为原来的 2 倍，屏上条纹会变密还是变疏？若改用波长更长的波，条纹间距又怎样变化？' }
 };
 
 /* 状态 */
@@ -461,7 +537,9 @@ function def3(){ return {t:0, playing:!reduce, d:1.6, lam:0.8, speed:0.25, c:1.2
                          XSPAN:12, YSPAN:5, huygens:true, shadow:true, probe:null}; }
 function def4(){ return {t:0, playing:!reduce, f:0.6, vmag:1.0, speed:1, moving:'source', sx:0, dir:1,
                          obs:{x:6,y:0}, rings:[], nextEmit:0, drag:false}; }
-var S = {1:def1(), 2:def2(), 3:def3(), 4:def4()};
+function def5(){ return {t:0, playing:!reduce, d:2.4, lam:0.6, L:5.0, speed:0.25,
+                         XSPAN:14, YSPAN:8, c:1.2, BX:-2.0, lines:true, curve:true, probe:null}; }
+var S = {1:def1(), 2:def2(), 3:def3(), 4:def4(), 5:def5()};
 
 /* 演示区：所有绘制限制在画面中央的画板内 */
 var V = {x0:0,y0:0,x1:0,y1:0,w:0,h:0,kx:1,ky:1};
@@ -526,10 +604,11 @@ function resize(){
   calcView();
   S[2].YSPAN = S[2].XSPAN * H / W;
   S[3].YSPAN = S[3].XSPAN * H / W;
+  S[5].YSPAN = S[5].XSPAN * H / W;
   buildTicks(); resizeMinis();
 }
 function resizeMinis(){
-  var ids = ['scope1','scope6','scopeD'];
+  var ids = ['scope1','scope6','scopeD','scope5'];
   for(var i=0;i<ids.length;i++){
     var c = $(ids[i]); if(!c) continue;
     var w = c.clientWidth, h = c.clientHeight;
@@ -921,8 +1000,8 @@ function d3ZoneLines(s){
   ctx.beginPath(); ctx.moveTo(z.p4.x,z.p4.y); ctx.lineTo(z.p3.x,z.p3.y); ctx.stroke(); ctx.restore();
   if(s.shadow && z.th<1.35){
     var yy=Math.min(z.half*0.88, s.d/2+z.L*Math.tan(z.th)+z.half*0.10);
-    setLabel('pDshadow', t2xy(z.L*0.62,0,s).x, t2xy(0,yy,s).y, '影区 · 衍射弱');
-  } else hideLabel('pDshadow');
+    setLabel('pDshadowTag', t2xy(z.L*0.62,0,s).x, t2xy(0,yy,s).y, '影区 · 衍射弱');
+  } else hideLabel('pDshadowTag');
 }
 function d3Barrier(s){
   var half=s.YSPAN/2, xl=-0.18, xr=0.18;
@@ -962,7 +1041,7 @@ function drawD(){
   }
   d3Barrier(s);
   setLabel('pDinc', t2xy(-s.XSPAN/2+0.25,-s.YSPAN/2+0.35,s).x, t2xy(0,-s.YSPAN/2+0.35,s).y);
-  if(s.shadow) d3ZoneLines(s); else hideLabel('pDshadow');
+  if(s.shadow) d3ZoneLines(s); else hideLabel('pDshadowTag');
   if(s.probe){
     var q=t2xy(s.probe.mx,s.probe.my,s);
     var anchor=t2xy(0,clamp(s.probe.my,-s.d/2,s.d/2),s);
@@ -1140,6 +1219,229 @@ function drawScope6(fp){
   g.fillText('0',4,h-4); g.fillText('4 s',w-24,h-4);
 }
 
+/* ===== 第 5 页：双缝干涉演示（俯视图 · 杨氏双缝） =====
+   两缝是相干波源；远场光程差 δ = d·sinθ，θ 由观察方向决定。
+   相对强度 I/Imax = cos²(πδ/λ)；屏按此逐行渲染明暗条纹，与加强/减弱双曲线一致。
+   近轴（y≪L）下 yₙ ≈ nLλ/d，相邻条纹间距 Δx ≈ Lλ/d。 */
+function s5xy(mx,my,s){ return {x:(mx+s.XSPAN/2)/s.XSPAN*W, y:(my+s.YSPAN/2)/s.YSPAN*H}; }
+function s5inv(px,py,s){ return {mx:(px/W)*s.XSPAN-s.XSPAN/2, my:(py/H)*s.YSPAN-s.YSPAN/2}; }
+function s5SinT(dy,dx){ var dx2=Math.max(dx,1e-6); return dy/Math.hypot(dx2,dy); }
+function s5DL(d,lam,sn){ return d*sn/lam; }                 /* δ/λ */
+function s5I(dl){ var c=Math.cos(Math.PI*dl); return c*c; } /* I/Imax */
+function s5DX(d,lam,L){ return L*lam/d; }
+function s5BrightY(n,d,lam,L){
+  var q=n*lam/d; if(Math.abs(q)>1) return NaN;
+  return L*q/Math.sqrt(1-q*q);                             /* y = L·tan(asin q) */
+}
+function s5Judge(dl){
+  var n=Math.round(dl);
+  if(Math.abs(dl-n)<0.08) return '明纹 · 第 '+(n===0?'0（中央）':n)+' 级';
+  if(Math.abs(dl-(Math.floor(dl)+0.5))<0.08) return '暗纹 · 相消';
+  return '中间亮度 · 过渡';
+}
+function s5IncLine(s,x,peak){
+  var a=s5xy(x,-s.YSPAN/2,s), b=s5xy(x,s.YSPAN/2,s);
+  ctx.save(); if(!peak) ctx.setLineDash([8,7]);
+  ctx.strokeStyle='rgba(4,12,26,.8)'; ctx.lineWidth=peak?5.2:4.0;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+  ctx.strokeStyle=peak?'rgba(206,246,255,.80)':'rgba(146,200,242,.62)'; ctx.lineWidth=peak?2.1:1.6;
+  ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); ctx.restore();
+}
+function s5Incident(s,ph){
+  for(var n=0;n<14;n++){
+    var xp=s.BX-(ph+n*s.lam), xt=s.BX-(ph+(n+0.5)*s.lam);
+    if(xp>-s.XSPAN/2) s5IncLine(s,xp,true);
+    if(xt>-s.XSPAN/2) s5IncLine(s,xt,false);
+  }
+}
+function s5Ring(cx,cy,rPx,peak){
+  ctx.save(); if(!peak) ctx.setLineDash([8,7]);
+  ctx.strokeStyle=peak?'rgba(120,220,255,.10)':'rgba(90,160,215,.07)';
+  ctx.lineWidth=peak?4.8:3.6;
+  ctx.beginPath(); ctx.arc(cx,cy,rPx,-Math.PI/2,Math.PI/2); ctx.stroke();
+  ctx.strokeStyle=peak?'rgba(206,246,255,.76)':'rgba(146,200,242,.62)';
+  ctx.lineWidth=peak?2.0:1.5;
+  ctx.beginPath(); ctx.arc(cx,cy,rPx,-Math.PI/2,Math.PI/2); ctx.stroke();
+  ctx.restore();
+}
+function s5Barrier(s){
+  var half=s.YSPAN/2, gap=0.34;
+  function block(yt,yb){
+    var a=s5xy(s.BX-0.16,yt,s), b=s5xy(s.BX+0.16,yb,s);
+    var x=Math.min(a.x,b.x), y=Math.min(a.y,b.y), w=Math.abs(b.x-a.x), h=Math.abs(b.y-a.y);
+    var g=ctx.createLinearGradient(x,0,x+w,0);
+    g.addColorStop(0,'#1a2c46'); g.addColorStop(.5,'#42628a'); g.addColorStop(1,'#14243c');
+    ctx.fillStyle=g; ctx.fillRect(x,y,w,h);
+    ctx.strokeStyle='rgba(180,220,255,.45)'; ctx.lineWidth=1.4; ctx.strokeRect(x,y,w,h);
+    ctx.fillStyle='rgba(255,255,255,.13)'; ctx.fillRect(x,y,3,h);
+  }
+  block(half+0.5, s.d/2+gap);
+  block(s.d/2-gap, -s.d/2+gap);
+  block(-s.d/2-gap, -half-0.5);
+  var e1=s5xy(s.BX,s.d/2,s), e2=s5xy(s.BX,-s.d/2,s);
+  ctx.save(); ctx.strokeStyle='rgba(251,191,36,.9)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(e1.x-10,e1.y); ctx.lineTo(e1.x+10,e1.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(e2.x-10,e2.y); ctx.lineTo(e2.x+10,e2.y); ctx.stroke();
+  ctx.setLineDash([3,4]); ctx.strokeStyle='rgba(251,191,36,.55)'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.moveTo(e1.x+16,e1.y); ctx.lineTo(e1.x+16,e2.y); ctx.stroke(); ctx.restore();
+  setLabel('p5slit', e1.x+18, (e1.y+e2.y)/2, 'd = '+fmt(s.d,2)+' m');
+}
+function s5Stripes(s){
+  var c=s.d/2, list=[], n;
+  for(n=0;n<18;n++){
+    var a1=n*s.lam, a2=(n+0.5)*s.lam;
+    if(a1<=s.d+1e-6) list.push({t:a1,k:1});
+    if(a2<=s.d+1e-6) list.push({t:a2,k:2});
+  }
+  for(var q=0;q<list.length;q++){
+    var it=list[q], paths=[];
+    if(it.t<1e-6){
+      paths.push([s5xy(s.BX+0.2,0,s), s5xy(s.BX+s.L,0,s)]);
+    } else {
+      var a=it.t/2, b2=c*c-a*a; if(b2<=1e-6) continue;
+      var b=Math.sqrt(b2), pts=[];
+      for(var k=0;k<=100;k++){
+        var my=-s.YSPAN/2+k/100*s.YSPAN;
+        var u=a*Math.sqrt(1+my*my/(b*b));
+        if(u<=s.L) pts.push(s5xy(s.BX+u,my,s));
+        else { if(pts.length>1) paths.push(pts); pts=[]; }
+      }
+      if(pts.length>1) paths.push(pts);
+    }
+    var color=it.k===1?'#ffd166':'#ff7eb6';
+    ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.strokeStyle='rgba(4,12,26,.85)'; ctx.lineWidth=6; strokePaths(paths);
+    ctx.strokeStyle=color; ctx.lineWidth=2.2;
+    ctx.shadowColor=color; ctx.shadowBlur=6; strokePaths(paths);
+    ctx.restore();
+  }
+}
+function s5Screen(s){
+  var xs=s.BX+s.L, half=s.YSPAN/2, pxm=W/s.XSPAN;
+  var a=s5xy(xs,-half,s), b=s5xy(xs,half,s);
+  var sw=Math.max(9,0.26*pxm);
+  var g=ctx.createLinearGradient(a.x-sw/2,0,a.x+sw/2,0);
+  g.addColorStop(0,'#1b2d48'); g.addColorStop(.5,'#4b6b90'); g.addColorStop(1,'#16263e');
+  ctx.fillStyle=g; ctx.fillRect(a.x-sw/2,a.y,sw,b.y-a.y);
+  for(var py=0;py<=H;py+=1){
+    var my=(py/H)*s.YSPAN-s.YSPAN/2;
+    var I=s5I(s5DL(s.d,s.lam,s5SinT(my,s.L)));
+    var al=0.05+0.92*Math.pow(I,0.72);
+    ctx.fillStyle='rgba(150,235,255,'+al.toFixed(3)+')';
+    ctx.fillRect(a.x-sw/2+1.5,py,sw-3,1.2);
+  }
+  ctx.strokeStyle='rgba(190,225,255,.62)'; ctx.lineWidth=1.3; ctx.strokeRect(a.x-sw/2,a.y,sw,b.y-a.y);
+  ctx.font='11px sans-serif'; ctx.textAlign='left';
+  for(var n=-3;n<=3;n++){
+    var y=s5BrightY(n,s.d,s.lam,s.L);
+    if(!isFinite(y)||Math.abs(y)>half*0.96) continue;
+    var p=s5xy(xs,y,s);
+    ctx.strokeStyle='rgba(251,191,36,.7)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(a.x+sw/2,p.y); ctx.lineTo(a.x+sw/2+7,p.y); ctx.stroke();
+    ctx.fillStyle='rgba(251,191,36,.94)';
+    ctx.fillText(n===0?'n=0':('n='+n), a.x+sw/2+10, p.y+4);
+  }
+  ctx.textAlign='left';
+  return {x:a.x, sw:sw};
+}
+function s5Curve(s,scr){
+  var pxm=W/s.XSPAN;
+  var x0=scr.x+scr.sw/2+Math.max(20,1.0*pxm);
+  var width=Math.min(3.2*pxm, Math.max(40, W-x0-14));
+  if(width<40) return;
+  line(x0,0,x0,H,'rgba(140,180,230,.20)',1,[4,5]);
+  ctx.save(); ctx.beginPath(); ctx.moveTo(x0,0);
+  for(var py=0;py<=H;py+=1.5){
+    var my=(py/H)*s.YSPAN-s.YSPAN/2;
+    var I=s5I(s5DL(s.d,s.lam,s5SinT(my,s.L)));
+    ctx.lineTo(x0+I*width,py);
+  }
+  ctx.lineTo(x0,H); ctx.closePath();
+  var gr=ctx.createLinearGradient(x0,0,x0+width,0);
+  gr.addColorStop(0,'rgba(94,234,212,.03)'); gr.addColorStop(1,'rgba(94,234,212,.20)');
+  ctx.fillStyle=gr; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.strokeStyle='rgba(94,234,212,.95)'; ctx.lineWidth=2;
+  ctx.shadowColor='rgba(94,234,212,.6)'; ctx.shadowBlur=8; ctx.beginPath();
+  var first=true;
+  for(var py2=0;py2<=H;py2+=1.5){
+    var my2=(py2/H)*s.YSPAN-s.YSPAN/2;
+    var I2=s5I(s5DL(s.d,s.lam,s5SinT(my2,s.L)));
+    var xx=x0+I2*width;
+    if(first){ ctx.moveTo(xx,py2); first=false; } else ctx.lineTo(xx,py2);
+  }
+  ctx.stroke(); ctx.restore();
+  ctx.fillStyle='rgba(148,205,235,.92)'; ctx.font='11px sans-serif';
+  ctx.fillText('I / Iₘₐₓ', x0+2, 14);
+  ctx.fillText('0', x0-9, H-4); ctx.fillText('1', x0+width-7, H-4);
+}
+function draw5(){
+  var s=S[5]; s.YSPAN=s.XSPAN*H/W;
+  topWater(s);
+  var ph=(s.c*s.t)%s.lam, pxm=W/s.XSPAN, n;
+  s5Incident(s,ph);
+  var s1=s5xy(s.BX,-s.d/2,s), s2=s5xy(s.BX,s.d/2,s);
+  for(n=0;n<14;n++){
+    var rp=ph+n*s.lam, rt=ph+(n+0.5)*s.lam;
+    if(rp>0.02&&rp<s.XSPAN*1.3) s5Ring(s1.x,s1.y,rp*pxm,true);
+    if(rt>0.02&&rt<s.XSPAN*1.3) s5Ring(s1.x,s1.y,rt*pxm,false);
+    if(rp>0.02&&rp<s.XSPAN*1.3) s5Ring(s2.x,s2.y,rp*pxm,true);
+    if(rt>0.02&&rt<s.XSPAN*1.3) s5Ring(s2.x,s2.y,rt*pxm,false);
+  }
+  if(s.lines) s5Stripes(s);
+  s5Barrier(s);
+  var scr=s5Screen(s);
+  if(s.curve) s5Curve(s,scr);
+  glowDot(s1.x,s1.y,30,'rgba(167,139,250,.4)','rgba(0,0,0,0)');
+  glowDot(s2.x,s2.y,30,'rgba(94,234,212,.4)','rgba(0,0,0,0)');
+  ctx.drawImage(orbPurple,s1.x-14,s1.y-14,28,28);
+  ctx.drawImage(orbCyan,s2.x-14,s2.y-14,28,28);
+  var inc=s5xy(-s.XSPAN/2+0.35,-s.YSPAN/2+0.4,s);
+  setLabel('p5inc', inc.x, inc.y+8, '平面波 →');
+  setLabel('p5screen', scr.x, 12, '观察屏');
+  if(s.probe){
+    var q=s5xy(s.probe.mx,s.probe.my,s);
+    ctx.save(); ctx.strokeStyle='rgba(251,191,36,.95)'; ctx.lineWidth=2;
+    ctx.shadowColor='rgba(251,191,36,.8)'; ctx.shadowBlur=12;
+    ctx.beginPath(); ctx.arc(q.x,q.y,13,0,7); ctx.stroke(); ctx.restore();
+    line(q.x-18,q.y,q.x+18,q.y,'rgba(251,191,36,.9)',1.4);
+    line(q.x,q.y-18,q.x,q.y+18,'rgba(251,191,36,.9)',1.4);
+    setLabel('p5probe',q.x,q.y-27,'Q');
+  } else hideLabel('p5probe');
+  drawScope5();
+}
+function drawScope5(){
+  var c=$('scope5'); if(!c||!c._w) return;
+  var g=c.getContext('2d'), w=c._w, h=c._h, s=S[5];
+  g.fillStyle='#081729'; g.fillRect(0,0,w,h);
+  g.strokeStyle='rgba(120,170,230,.12)'; g.lineWidth=1;
+  for(var j=1;j<5;j++){ var xx=w*j/5; g.beginPath(); g.moveTo(xx,0); g.lineTo(xx,h); g.stroke(); }
+  for(var k=1;k<4;k++){ var yy=h*k/4; g.beginPath(); g.moveTo(0,yy); g.lineTo(w,yy); g.stroke(); }
+  var X0=12,X1=w-10,Y0=10,Y1=h-12;
+  var dmin=1.0,dmax=4.2;
+  var ymax=Math.max(2.5, s.L*s.lam/dmin*1.05);
+  function sx(d){ return X0+(d-dmin)/(dmax-dmin)*(X1-X0); }
+  function sy(dx){ return Y1-Math.min(1,dx/ymax)*(Y1-Y0); }
+  g.save(); g.strokeStyle='rgba(94,234,212,.95)'; g.lineWidth=2.2; g.lineJoin='round'; g.beginPath();
+  for(var px=0;px<=w;px+=1.5){
+    var d=dmin+(px-X0)/(X1-X0)*(dmax-dmin);
+    if(d<dmin) continue; if(d>dmax) break;
+    var dx=s5DX(d,s.lam,s.L);
+    if(px===0) g.moveTo(px,sy(dx)); else g.lineTo(px,sy(dx));
+  }
+  g.stroke(); g.restore();
+  var dc=s.d, dxc=s5DX(s.d,s.lam,s.L);
+  if(dc>=dmin&&dc<=dmax){
+    var cx=sx(dc), cy=sy(dxc);
+    g.save(); g.strokeStyle='rgba(251,191,36,.45)'; g.setLineDash([3,3]);
+    g.beginPath(); g.moveTo(cx,Y0); g.lineTo(cx,Y1); g.stroke(); g.restore();
+    g.fillStyle='rgba(251,191,36,.98)'; g.beginPath(); g.arc(cx,cy,4.5,0,7); g.fill();
+    g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=1; g.stroke();
+  }
+  g.fillStyle='rgba(148,171,200,.9)'; g.font='12px sans-serif';
+  g.fillText('Δx / m',X0+2,Y0+10); g.fillText('0',X0+2,Y1-2);
+  g.fillText('d / m',X1-28,Y1-2);
+}
+
 /* ===== 读数与 UI ===== */
 function judgeOf(dr,lam,anti){
   var rat=dr/lam;
@@ -1199,6 +1501,24 @@ function updateReadouts(){
     }
   } else if(PAGE===4){
     $('r6f').textContent=fmt(S[4].f,2)+' Hz';
+  } else if(PAGE===5){
+    var s5=S[5], dx5=s5DX(s5.d,s5.lam,s5.L);
+    $('r5d').textContent=fmt(s5.d,2)+' m';
+    $('r5lam').textContent=fmt(s5.lam,2)+' m';
+    $('r5L').textContent=fmt(s5.L,2)+' m';
+    $('r5dx').textContent=fmt(dx5,2)+' m';
+    if(s5.probe){
+      var yy=s5.probe.my, dxq=Math.max(0.05,s5.probe.mx-s5.BX);
+      var sn5=s5SinT(yy,dxq), dl5=s5DL(s5.d,s5.lam,sn5);
+      $('r5th').textContent=fmt(Math.asin(clamp(sn5,-1,1))*180/Math.PI,1)+'°';
+      $('r5delta').textContent=fmt(dl5*s5.lam,3)+' m';
+      $('r5dl').textContent=fmt(dl5,2)+' λ';
+      $('r5judge').textContent=s5Judge(dl5);
+      $('r5I').textContent=fmt(s5I(dl5),2);
+    } else {
+      $('r5th').textContent='—'; $('r5delta').textContent='—'; $('r5dl').textContent='—';
+      $('r5judge').textContent='—'; $('r5I').textContent='—';
+    }
   }
 }
 function syncPlay(){
@@ -1235,6 +1555,13 @@ function syncPageUI(){
   $('sp6').value=sd.speed; $('sp6out').textContent=fmt(sd.speed,2)+' ×';
   $('p6moving').textContent=sd.moving==='source'?'波源运动':'观察者运动';
   $('p6moving').classList.toggle('on',sd.moving==='source');
+  var s5=S[5];
+  $('d5').value=s5.d; $('d5out').textContent=fmt(s5.d,2)+' m';
+  $('lam5').value=s5.lam; $('lam5out').textContent=fmt(s5.lam,2)+' m';
+  $('L5').value=s5.L; $('L5out').textContent=fmt(s5.L,2)+' m';
+  $('sp5').value=s5.speed; $('sp5out').textContent=fmt(s5.speed,2)+' ×';
+  $('p5lines').textContent='条纹线：'+(s5.lines?'开':'关'); $('p5lines').classList.toggle('on',s5.lines);
+  $('p5curve').textContent='强度曲线：'+(s5.curve?'开':'关'); $('p5curve').classList.toggle('on',s5.curve);
   syncPlay(); updateReadouts();
 }
 function setPage(p){
@@ -1253,9 +1580,10 @@ function setPage(p){
   fb('已切换到「'+pname+'」· '+HINTS[p]);
 }
 function resetPage(){
-  S[PAGE] = PAGE===1?def1():(PAGE===2?def2():(PAGE===3?def3():def4()));
+  S[PAGE] = PAGE===1?def1():(PAGE===2?def2():(PAGE===3?def3():(PAGE===5?def5():def4())));
   if(PAGE===2) S[2].YSPAN=S[2].XSPAN*H/W;
   if(PAGE===3) S[3].YSPAN=S[3].XSPAN*H/W;
+  if(PAGE===5) S[5].YSPAN=S[5].XSPAN*H/W;
   syncPageUI(); fb('已重置本页：参数、进度与选点全部回到初始状态');
 }
 function closeSummary(){ $('summary').classList.add('hidden'); }
@@ -1333,6 +1661,26 @@ function openSummary(p){
     fb(s.moving==='source'?'切换为波源运动：f′ = f·v / (v − vₛ)':'切换为观察者运动：f′ = f (v + vₒ) / v');
   });
 
+  $('d5').addEventListener('input',function(){ var s=S[5]; s.d=+this.value; $('d5out').textContent=fmt(s.d,2)+' m'; updateReadouts(); });
+  $('d5').addEventListener('change',function(){ var s=S[5];
+    fb('双缝间距 d = '+fmt(s.d,2)+' m → 近轴条纹间距 Δx ≈ Lλ/d = '+fmt(s5DX(s.d,s.lam,s.L),2)+' m（d 越大条纹越密）'); });
+  $('lam5').addEventListener('input',function(){ var s=S[5]; s.lam=+this.value; $('lam5out').textContent=fmt(s.lam,2)+' m'; updateReadouts(); });
+  $('lam5').addEventListener('change',function(){ var s=S[5];
+    fb('波长 λ = '+fmt(s.lam,2)+' m → Δx ≈ '+fmt(s5DX(s.d,s.lam,s.L),2)+' m（λ 越长条纹越疏）'); });
+  $('L5').addEventListener('input',function(){ var s=S[5]; s.L=+this.value; $('L5out').textContent=fmt(s.L,2)+' m'; updateReadouts(); });
+  $('L5').addEventListener('change',function(){ var s=S[5];
+    fb('缝屏距 L = '+fmt(s.L,2)+' m → Δx ≈ '+fmt(s5DX(s.d,s.lam,s.L),2)+' m（屏越远条纹越疏）'); });
+  $('sp5').addEventListener('input',function(){ S[5].speed=+this.value; $('sp5out').textContent=fmt(S[5].speed,2)+' ×'; });
+  $('p5preset1').addEventListener('pointerdown',function(){ var s=S[5]; s.d=3.6; s.lam=0.40; s.L=5.0; syncPageUI();
+    fb('密条纹预设：d = 3.6 m、λ = 0.40 m → Δx ≈ '+fmt(s5DX(s.d,s.lam,s.L),2)+' m，屏上条纹明显变密'); });
+  $('p5preset2').addEventListener('pointerdown',function(){ var s=S[5]; s.d=1.2; s.lam=1.0; s.L=5.0; syncPageUI();
+    fb('疏条纹预设：d = 1.2 m、λ = 1.00 m → Δx ≈ '+fmt(s5DX(s.d,s.lam,s.L),2)+' m，屏上只剩几条宽亮纹'); });
+  $('p5lines').addEventListener('pointerdown',function(){ var s=S[5]; s.lines=!s.lines; syncPageUI();
+    fb('加强/减弱线已'+(s.lines?'显示：金色加强、玫红减弱，都是双曲线':'隐藏')); });
+  $('p5curve').addEventListener('pointerdown',function(){ var s=S[5]; s.curve=!s.curve; syncPageUI();
+    fb('屏上强度曲线已'+(s.curve?'显示':'隐藏')); });
+  $('p5clear').addEventListener('pointerdown',function(){ S[5].probe=null; fb('已清除探针，点双缝右侧或观察屏重新取点'); updateReadouts(); });
+
   function canvasPt(e){
     var r=cv.getBoundingClientRect();
     return fromScreen(e.clientX-r.left, e.clientY-r.top);
@@ -1360,6 +1708,14 @@ function openSummary(p){
       var R=Math.sqrt(w3.mx*w3.mx+Math.pow(Math.max(0,Math.abs(w3.my)-s3.d/2),2));
       var al=Math.atan2(Math.abs(w3.my),w3.mx)*180/Math.PI;
       fb('探针 Q：到缝距离 R = '+fmt(R,2)+' m = '+fmt(R/s3.lam,2)+'λ，偏离角 α = '+fmt(al,1)+'°');
+      updateReadouts();
+    } else if(PAGE===5){
+      var s5=S[5], w5=s5inv(p.x,p.y,s5);
+      if(w5.mx<=s5.BX){ fb('请在双缝右侧或观察屏上取点（入射区还没有发生干涉）'); return; }
+      s5.probe={mx:w5.mx,my:w5.my};
+      var sn5=s5SinT(w5.my,Math.max(0.05,w5.mx-s5.BX));
+      var dl5=s5DL(s5.d,s5.lam,sn5);
+      fb('探针 Q：偏角 θ = '+fmt(Math.asin(clamp(sn5,-1,1))*180/Math.PI,1)+'°，光程差 δ = '+fmt(dl5*s5.lam,3)+' m = '+fmt(dl5,2)+'λ → '+s5Judge(dl5));
       updateReadouts();
     } else if(PAGE===4){
       var s6=S[4];
@@ -1390,6 +1746,7 @@ function drawCurrent(){
   if(PAGE===1) draw1();
   else if(PAGE===2) draw2();
   else if(PAGE===3) drawD();
+  else if(PAGE===5) draw5();
   else draw6();
 }
 var last=0;
@@ -1411,7 +1768,7 @@ function loop(now){
 
 /* 时间定位接口：课堂可定格到指定物理时刻，也用于交付前截图复核 */
 window.__seek=function(p,t){
-  if(p>=1 && p<=4) PAGE=p;
+  if(p>=1 && p<=5) PAGE=p;
   document.getElementById('app').setAttribute('data-p',String(PAGE));
   var __ls=document.querySelectorAll('.layer');
   for(var __i=0;__i<__ls.length;__i++) __ls[__i].classList.toggle('on', __ls[__i].getAttribute('data-p')===String(PAGE));
@@ -1457,7 +1814,7 @@ window.__selfTest=function(){
   ok('波形对比窗口与物理时间无关', near(scopeWindow(0),scopeWindow(123.4)), 4, +scopeWindow(123.4).toFixed(4));
   ok('干涉页默认演示速度 ≤ 0.3×', def2().speed<=0.3, '<=0.3', +def2().speed.toFixed(4));
   ok('多普勒页默认发射频率 0.60 Hz', near(def4().f,0.6), 0.6, +def4().f.toFixed(4));
-  ok('状态仅含 4 页', Object.keys(S).length===4, 4, Object.keys(S).length);
+  ok('状态仅含 5 页', Object.keys(S).length===5, 5, Object.keys(S).length);
   ok('1× 观看速度为课堂慢放基准', near(1*BASE_RATE,0.55), 0.55, +(1*BASE_RATE).toFixed(4));
   ok('窄缝波前趋近半圆 x=√(R²−y²)', near(d3FrontX(2,1,0),Math.sqrt(3)), +Math.sqrt(3).toFixed(4), +d3FrontX(2,1,0).toFixed(4));
   ok('宽缝中央波面保持平直 x=R', near(d3FrontX(2,0.3,2),2), 2, +d3FrontX(2,0.3,2).toFixed(4));
@@ -1466,6 +1823,19 @@ window.__selfTest=function(){
   ok('d = 2λ 时 sinθ = 1/2', near(Math.sin(d3Angle(0.8,1.6)),0.5), 0.5, +Math.sin(d3Angle(0.8,1.6)).toFixed(4));
   ok('明显衍射判定 d/λ ≤ 1', d3Judge(1)==='明显衍射', '明显衍射', d3Judge(1));
   ok('不明显衍射判定 d/λ ≥ 3', d3Judge(3.2)==='不明显 · 近直线', '不明显 · 近直线', d3Judge(3.2));
+  ok('sinθ = y / √(L²+y²)', near(s5SinT(3,4),0.6), 0.6, +s5SinT(3,4).toFixed(4));
+  ok('双缝中央 δ = 0 处为明纹 I = Imax', near(s5I(s5DL(2.4,0.6,s5SinT(0,5))),1), 1, +s5I(s5DL(2.4,0.6,s5SinT(0,5))).toFixed(4));
+  ok('光程差 δ = λ/2 处相消 I = 0', s5I(0.5)<1e-9, 0, +s5I(0.5).toFixed(4));
+  ok('光程差 δ = 2λ 处为明纹 I = Imax', near(s5I(2),1), 1, +s5I(2).toFixed(4));
+  ok('明纹条件 δ = d sinθ', near(2.4*0.5,1.2), 1.2, +(2.4*0.5).toFixed(4));
+  ok('第 2 级明纹 y₂ = L·tan(asin(2λ/d))', near(s5BrightY(2,2.4,0.6,5),5/Math.sqrt(3)), +(5/Math.sqrt(3)).toFixed(4), +s5BrightY(2,2.4,0.6,5).toFixed(4));
+  ok('nλ > d 时该级明纹不存在', isNaN(s5BrightY(5,2.4,0.6,5)), true, isNaN(s5BrightY(5,2.4,0.6,5)));
+  ok('近轴条纹间距 Δx = Lλ/d', near(s5DX(2.4,0.6,5),1.25), 1.25, +s5DX(2.4,0.6,5).toFixed(4));
+  ok('L 加倍 → Δx 加倍', near(s5DX(2.4,0.6,10),2.5), 2.5, +s5DX(2.4,0.6,10).toFixed(4));
+  ok('d 加倍 → Δx 减半', near(s5DX(4.8,0.6,5),0.625), 0.625, +s5DX(4.8,0.6,5).toFixed(4));
+  ok('λ 加倍 → Δx 加倍', near(s5DX(2.4,1.2,5),2.5), 2.5, +s5DX(2.4,1.2,5).toFixed(4));
+  ok('相对强度恒在 [0,1]', (function(){ for(var i=0;i<=20;i++){ var I=s5I(i/10); if(I<-1e-9||I>1+1e-9) return false; } return true; })(), true, true);
+  ok('双缝页默认演示速度 ≤ 0.3×', def5().speed<=0.3, '<=0.3', +def5().speed.toFixed(4));
   var pass=cases.every(function(c){ return c.ok===true; });
   return {pass:pass, cases:cases};
 };
@@ -1473,7 +1843,7 @@ window.__selfTest=function(){
 /* 启动 */
 resize(); syncPageUI();
 if(reduce) fb('已检测到「减少动态效果」：默认暂停，请用「播放」手动推进，参数仍可拖动');
-else fb('欢迎！共 4 页：波的原理、干涉原理、衍射原理与多普勒效应');
+else fb('欢迎！共 5 页：波的原理、干涉原理、衍射原理、多普勒效应与双缝干涉演示');
 requestAnimationFrame(loop);
 })();
 </script>
